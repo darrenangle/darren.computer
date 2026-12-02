@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060506">
+<title>darren.computer</title>
+<link rel="preload" href="poster.jpg" as="image">
+<style>
+  html, body { margin: 0; height: 100%; background: #060506; overflow: hidden; }
+  /* (wide screens: the whole picture at its own 4:5, as large as fits, centred. Tall screens (phones): as tall as the
+     screen, up to a 9:16 window, the picture filling it and cut at its sides the way the tall render cuts it) */
+  .stage { position: fixed; inset: 0; display: grid; place-items: center; }
+  .frame { position: relative; overflow: hidden; width: min(100vw, 80vh); width: min(100vw, 80dvh); aspect-ratio: 4 / 5; }
+  @media (max-aspect-ratio: 4/5) {
+    .frame { width: 100vw; aspect-ratio: auto; height: min(100vh, 177.78vw); height: min(100dvh, 177.78vw); }
+  }
+  .frame > * { position: absolute; top: 0; left: 50%; height: 100%; width: auto; aspect-ratio: 4 / 5; transform: translateX(-50%); display: block; }
+  #view { opacity: 0; transition: opacity .6s ease; }
+  #view.on { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="stage"><div class="frame">
+  <img src="poster.jpg" alt="A black figure with shining pink eyes, rays of pink dots streaming from them and a polka-dot dress, on orange" decoding="async">
+  <canvas id="view" aria-hidden="true"></canvas>
+</div></div>
+<script>
+// (the resolution to draw at: the picture's height on this screen in device px (no more than 2 to a css px, to
+// spare phones), between 35% and the drawing's own size)
+(function () {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight;
+  const picH = w / h >= .8 ? Math.min(h, w / .8) : Math.min(h, w * 16 / 9);
+  window.BH_RENDER = true;
+  window.BH_SCALE = Math.max(.35, Math.min(1, picH * dpr / 2400));
+})();
+</script>
+<script>window.BH_DATA_URL = 'data.json';</script>
+<script>
+(async function () {
+  "use strict";
+  if (!window.BH_DATA) window.BH_DATA = await (await fetch(window.BH_DATA_URL)).json();
+  const fail = (m) => { const e = document.getElementById("sub"); if (e) { e.textContent = "Could not draw: " + m; e.style.color = "var(--accent)"; } window.BH_ERROR = String(m); };
+  try {
+  const D = window.BH_DATA, RENDER = window.BH_RENDER === true, NN = D.marks;
+  const W = NN.width, H = NN.height;
+  const SCALE = RENDER ? (window.BH_SCALE || 1) : 0.5;
+  const CW = Math.round(W * SCALE), CH = Math.round(H * SCALE);
+  const $ = (id) => document.getElementById(id);
+  const view = $("view");
+  view.width = CW; view.height = CH;
+  const gl = view.getContext("webgl2", { preserveDrawingBuffer: true, antialias: false, alpha: false, premultipliedAlpha: false });
+  if (!gl) { fail("this browser has no WebGL 2"); return; }
+  if (!gl.getExtension("EXT_color_buffer_float")) { fail("this browser can't draw to float buffers"); return; }
+  view.addEventListener("webglcontextlost", (e) => { e.preventDefault(); fail("the browser dropped the graphics context (reload the page)"); });
+  const loadImg = (src) => new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = src; });
+  const IM = {}; for (const [k, v] of Object.entries(D.images)) IM[k] = await loadImg(v);
+  let S = JSON.parse(JSON.stringify(window.BH_SETTINGS || D.settings));
+  const DEFAULTS = JSON.parse(JSON.stringify(S));
+  const T = () => S.loop.seconds;
+  const b64f = (s) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Float32Array(u.buffer); };
+
+  // ---------------------------------------------------------------- shaders
+  // each slot of a line moves place to place along it, a whole number of places a loop, taking on the shape of each
+  // place it passes (both shapes stretched to the spans between, then blended, swollen just enough to keep the area);
+  // a line's open end shrinks as it drifts on while a twin grows in at its start, so the ink holds; past an end at an
+  // edge that shows, the places are hidden, so there the marks slide out of sight
+  const VS = `#version 300 es
+  precision highp float; precision highp int;
+  layout(location = 0) in vec2 aC; layout(location = 1) in vec4 aI; layout(location = 2) in vec4 aJ;
+  uniform sampler2D uPl; uniform vec2 uWH; uniform float uSc, uU;
+  uniform vec4 uG[2];             // per kind (the eyes' rays, the dress's dots): places a loop (signed: the way), stagger, drift, -
+  uniform int uKind;              // (the kind drawn this pass)
+  uniform vec4 uLt;               // the lights: rate (flights a second on a line, on average), speed px/s, tail px, direction
+  uniform vec4 uLt2;              // on for the rays, on for the dress, loop seconds, -
+  uniform vec2 uLs;               // px a place: the rays', the dress's
+  flat out float vLit;
+  out vec2 vP; flat out vec4 vA, vB; flat out vec4 vAo, vBo; flat out vec4 vS; flat out int vK; flat out vec3 vT; flat out vec4 vC;
+  int ROW, MM; bool RV;
+  vec4 Q(int k, int t) { int kk = RV ? MM - 1 - k : k; return texelFetch(uPl, ivec2(4 * kk + t, ROW), 0); }
+  vec2 cr(vec2 p0, vec2 p1, vec2 p2, vec2 p3, float t) {
+    float t2 = t * t, t3 = t2 * t;
+    return .5 * ((2. * p1) + (-p0 + p2) * t + (2. * p0 - 5. * p1 + 4. * p2 - p3) * t2 + (-p0 + 3. * p1 - 3. * p2 + p3) * t3);
+  }
+  void main() {
+    ROW = int(aI.x + .5); MM = int(aI.y + .5);
+    int m = MM, e = int(aI.z + .5), tw = int(aI.w + .5), g = int(aJ.x + .5);
+    vK = g;
+    vec4 G = uG[g];
+    RV = G.x < 0.;                                      // (this line running backwards now)
+    float goT = (RV ? aJ.w : aJ.z) * G.z, goH = (RV ? aJ.z : aJ.w) * G.z;
+    float ph = abs(G.x) * uU + G.y * aJ.y;
+    float p = tw == 1 ? float(m - 1) + fract(ph) : mod(float(e) + ph, float(m));
+    int i = min(int(floor(p)), m - 1); float f = p - float(i);
+    vec4 L0 = Q(0, 0), E0 = Q(m - 1, 0);
+    float wa = Q(0, 2).z;
+    vec2 wd = vec2(cos(wa), sin(wa)) * (RV ? -1. : 1.);
+    vec2 wT = m > 1 ? normalize(Q(1, 0).xy - L0.xy + 1e-6) : wd;
+    vec2 wH = m > 1 ? normalize(E0.xy - Q(m - 2, 0).xy + 1e-6) : wd;
+    vec4 A, B, Ao, Bo, Af, Bf; vec2 c; float sz = 1., mf = 0., sw = 0., thA = 0., thB = 0.;
+    if (tw == 0 && i < m - 1) {
+      A = Q(i, 0); B = Q(i + 1, 0); Ao = Q(i, 1); Bo = Q(i + 1, 1); Af = Q(i, 2); Bf = Q(i + 1, 2); thA = Q(i, 3).x; thB = Q(i + 1, 3).x;
+      vec2 pm = i > 0 ? Q(i - 1, 0).xy : B.xy - 2. * goT * wT;
+      vec2 pp = i + 2 < m ? Q(i + 2, 0).xy : A.xy + 2. * goH * wH;
+      c = cr(pm, A.xy, B.xy, pp, f); mf = f;
+      sw = RV ? Bf.w : Af.w;
+    } else if (tw == 0) {
+      A = B = E0; Ao = Bo = Q(m - 1, 1); Af = Bf = Q(m - 1, 2); thA = thB = Q(m - 1, 3).x;
+      sz = sqrt(1. - f); c = E0.xy + wH * goH * f;
+    } else {
+      A = B = L0; Ao = Bo = Q(0, 1); Af = Bf = Q(0, 2); thA = thB = Q(0, 3).x;
+      sz = sqrt(f); c = L0.xy - wT * goT * (1. - f);
+    }
+    vec2 sN = mix(Af.xy, Bf.xy, mf);
+    vS = vec4(Af.xy / sN, Bf.xy / sN);
+    // (a mark with its own axis (thA, thB: the fur's strokes) turns from its angle to the next one's as it goes, both
+    // shapes laid along the angle between and stretched along and across it; marks without (0) as before)
+    float dth = thB - thA; dth -= 3.14159265 * floor(dth / 3.14159265 + .5);
+    float thm = thA + mf * dth;
+    vT = vec3(thA, thA + dth, thm);
+    vec2 ext = (max(max(Ao.zw, Ao.xy - Ao.zw) / min(vS.xy, vec2(1.)), max(Bo.zw, Bo.xy - Bo.zw) / min(vS.zw, vec2(1.))) + max(sw, 0.)) * sz + 1.5 / uSc;
+    if (thA != 0. || thB != 0.) {                           // (a mark turned to its own axis: its box's reach round its centre, stretched as much as either shape is)
+      float rA = length(max(Ao.zw, Ao.xy - Ao.zw)) / min(min(vS.x, vS.y), 1.), rB = length(max(Bo.zw, Bo.xy - Bo.zw)) / min(min(vS.z, vS.w), 1.);
+      ext = vec2((max(rA, rB) + max(sw, 0.)) * sz + 1.5 / uSc);
+    }
+    vec2 q = (aC * 2. - 1.) * ext;
+    vP = q / max(sz, 1e-3);
+    vA = vec4(A.zw, Ao.xy); vB = vec4(B.zw, Bo.xy); vAo = vec4(Ao.zw, mf, sz); vBo = vec4(Bo.zw, 4. * mf * (1. - mf) * sw, 0.);
+    vec2 pos = c + q;
+    // (for the glint: the dot's centre, its radius as it is now, and a number of its own)
+    float hs = fract(sin(aI.x * 12.9898 + float(e) * 78.233 + float(tw) * 37.719) * 43758.5453);
+    vC = vec4(c, .25 * (mix(Af.x, Bf.x, mf) + mix(Af.y, Bf.y, mf)) * sz, hs);
+    // (the lights: along each line of 3 places or more, a few at a time, each passing from its first place to its last
+    // at its own pace, set going at its own moment and a whole number of times a loop; each dot it reaches lights up
+    // whole as it arrives and dims again behind it, so a streak of lit dots runs along the line, the dots themselves
+    // the light. Measured along the line in places, so it rides the dots' own path)
+    vLit = 0.;
+    if ((g == 0 ? uLt2.x : uLt2.y) > 0. && m >= 3 && uLt.x > 0.) {
+      float sr = tw == 1 ? fract(ph) - 1. : p;                     // (the dot's place along the line, the way it runs now)
+      float sf = RV ? float(m - 1) - sr : sr;                      // (... the way it is stored: out from the eyes, down the dress)
+      if (uLt.w < 0.) sf = float(m - 1) - sf;                      // (... the way the lights go)
+      float st = uLs[g], tp = max(uLt.z / st, .3), T = uLt2.z;
+      for (int k = 0; k < 4; k++) {
+        float fk = float(k), fr = aI.x;
+        float h1 = fract(sin(fr * 12.9898 + fk * 78.233 + 4.1) * 43758.5453), h2 = fract(sin((fr + 17.3) * 12.9898 + fk * 78.233 + 4.1) * 43758.5453);
+        float h3 = fract(sin((fr + 41.9) * 12.9898 + fk * 78.233 + 4.1) * 43758.5453);
+        float nf = max(1., floor(uLt.x * T * (.5 + h1) / 4. + .5)), Tc = T / nf;
+        float vp = uLt.y * (.7 + .6 * h3) / st;                      // (places a second)
+        for (int j = 0; j < 3; j++) {
+          float hd = -1. + vp * (fract(nf * uU + h2) * Tc + float(j) * Tc);
+          float dd = hd - sf;                                        // (places behind the head)
+          float l = dd < 0. ? smoothstep(-.7, 0., dd) : pow(max(1. - dd / tp, 0.), 1.5);
+          if (float(j) * Tc < T) vLit = max(vLit, l);
+        }
+      }
+    }
+    if (sz <= .001 || g != uKind) pos = vec2(-1e5);
+    gl_Position = vec4(pos.x / uWH.x * 2. - 1., 1. - pos.y / uWH.y * 2., 0., 1.);
+  }`;
+  // each dot's coverage, and its colours (blue blush, shade toward the shadow's dark, grain speck) weighted by it,
+  // each read from the two shapes it is between and blended as they are; the glint: a band of light sweeping across,
+  // a whole number of times a loop, that turns each dot's side toward the light blue as it passes
+  const FS = `#version 300 es
+  precision highp float;
+  uniform sampler2D uAt, uAt2; uniform vec2 uAtS; uniform float uSd, uRe, uU;
+  uniform vec4 uGl[2];      // per kind: glint amount, -, -, keep (how much of the drawn blush stays)
+  uniform vec4 uGw;         // waves a loop, wavelength px, sharpness, jitter
+  uniform vec4 uGd;         // the band's way (unit), the light's way (unit)
+  in vec2 vP; flat in vec4 vA, vB; flat in vec4 vAo, vBo; flat in vec4 vS; flat in int vK; flat in vec3 vT; flat in vec4 vC; flat in float vLit;
+  layout(location = 0) out vec4 o; layout(location = 1) out vec4 o2;
+  vec3 at_;
+  vec2 rot(vec2 v, float a) { float c = cos(a), s = sin(a); return vec2(c * v.x - s * v.y, s * v.x + c * v.y); }
+  float sdOf(vec4 R, vec2 off, vec2 k, float th) {          // (the dot's distance; its colours in at_)
+    vec2 l = off + rot(k * rot(vP, -vT.z), th);
+    vec2 lc = clamp(l, vec2(.5), R.zw - .5);
+    vec2 uv = (R.xy + lc) / uAtS;
+    vec3 a = texture(uAt, uv).rgb; at_ = vec3(a.g, a.b, texture(uAt2, uv).r);
+    return (a.r * 2. * uSd - uSd - length(l - lc)) / k.x;
+  }
+  void main() {
+    float sa = sdOf(vA, vAo.xy, vS.xy, vT.x); vec3 ca = at_;
+    float sb = sdOf(vB, vBo.xy, vS.zw, vT.y); vec3 cb = at_;
+    float sd = (mix(sa, sb, vAo.z) + vBo.z) * vAo.w;
+    float t = clamp((sd + uRe) / (2. * uRe), 0., 1.); t = t * t * (3. - 2. * t);
+    vec3 c = mix(ca, cb, vAo.z);
+    vec4 G = uGl[vK];
+    float bl = c.x * G.w;
+    if (G.x > 0.) {
+      float ph = dot(vC.xy, uGd.xy) / uGw.y - uGw.x * uU + uGw.w * vC.w;
+      float band = pow(.5 + .5 * cos(6.28318531 * ph), uGw.z);
+      float side = smoothstep(-.3, .85, dot(vP * vAo.w / max(vC.z, 1.), uGd.zw));
+      bl = max(bl, G.x * band * side);
+    }
+    o = vec4(t, t * bl, t * c.y, t * c.z);
+    o2 = vec4(t * vLit, 0., 0., 0.);
+  }`;
+
+  const VQ = `#version 300 es
+  layout(location = 0) in vec2 a; out vec2 vq; void main() { vq = vec2(a.x * .5 + .5, .5 - a.y * .5); gl_Position = vec4(a, 0., 1.); }`;
+  // the picture: the still parts (the ground, the figure, the eyes, the shadow dots that stay), each its own colour
+  // with the drawing's grain laid back over it; then the rays' dots (never over the eyes: they come out from under
+  // them) and the dress's dots, each pixel's colour from its blush, shade and speck
+  const FQ = `#version 300 es
+  precision highp float;
+  uniform sampler2D uPlate, uAccR, uAccD, uVis, uL, uLitR, uLitD; uniform float uNoVis, uTex, uFlat, uLamt; uniform vec3 uLight;
+  uniform vec3 uC[4], uC0[4];   // the still parts' colours, and as drawn: ground, figure, eyes, stains
+  uniform vec3 uRay, uDress, uSpeck, uBlush, uShadow;
+  in vec2 vq; out vec4 o;
+  vec3 dot_(vec4 a, vec3 base) {
+    vec3 k = a.gba / max(a.r, 1e-4) * (1. - uFlat);           // (uFlat: a check, each dot its plain colour)
+    return mix(mix(mix(base, uSpeck, clamp(k.z, 0., 1.)), uBlush, clamp(k.x, 0., 1.)), uShadow, clamp(k.y, 0., 1.));
+  }
+  void main() {
+    vec3 l = texture(uL, vq).rgb; float lf = clamp(1. - l.r - l.g - l.b, 0., 1.);
+    vec3 fc = l.r * uC[0] + lf * uC[1] + l.g * uC[2] + l.b * uC[3];
+    vec3 fc0 = l.r * uC0[0] + lf * uC0[1] + l.g * uC0[2] + l.b * uC0[3];
+    vec3 col = clamp(fc + uTex * (texture(uPlate, vq).rgb - fc0), 0., 1.);
+    vec3 v = max(texture(uVis, vq).rgb, vec3(uNoVis));
+    vec2 aq = vec2(vq.x, 1. - vq.y);
+    vec4 d = texture(uAccD, aq), r = texture(uAccR, aq);
+    // (a dot as lit as the lights have it: its colour toward the lights')
+    float ld = clamp(texture(uLitD, aq).r / max(d.r, 1e-4), 0., 1.) * uLamt, lr = clamp(texture(uLitR, aq).r / max(r.r, 1e-4), 0., 1.) * uLamt;
+    col = mix(col, mix(dot_(d, uDress), uLight, ld), clamp(d.r, 0., 1.) * v.g);
+    col = mix(col, mix(dot_(r, uRay), uLight, lr), clamp(r.r, 0., 1.) * v.r);
+    o = vec4(col, 1.);
+  }`;
+  function prog(vs, fs) {
+    const mk = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); return sh; };
+    const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const U = {}; p.U = (n) => (n in U ? U[n] : (U[n] = gl.getUniformLocation(p, n))); return p;
+  }
+  const PS = prog(VS, FS), PQ = prog(VQ, FQ);
+  gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+  function texImg(img, filt) {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
+  }
+  const tPlate = texImg(IM.plate, gl.LINEAR), tAt = texImg(IM.atlas, gl.LINEAR), tAt2 = texImg(IM.atlas2, gl.LINEAR), tVis = texImg(IM.vis, gl.LINEAR);
+  const tL = texImg(IM.layers, gl.LINEAR);
+  const tPl = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tPl);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, NN.tw, NN.rows, 0, gl.RGBA, gl.FLOAT, b64f(NN.places));
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  // (one float buffer for each kind: coverage, and its colours weighted by it)
+  function accBuf() {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, CW, CH, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    const t2 = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t2);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, CW, CH, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, t2, 0);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error("the float buffer is incomplete");
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return { t, t2, f };
+  }
+  const ACC = [accBuf(), accBuf()];
+  const inst = b64f(NN.inst), NI = NN.slots;
+  const vaoS = gl.createVertexArray(); gl.bindVertexArray(vaoS);
+  const qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, ib); gl.bufferData(gl.ARRAY_BUFFER, inst, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 0); gl.vertexAttribDivisor(1, 1);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 32, 16); gl.vertexAttribDivisor(2, 1);
+  const vaoQ = gl.createVertexArray(); gl.bindVertexArray(vaoQ);
+  const fq = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, fq); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+
+  // (how many places a loop each kind steps: a whole number, nearest the speed asked)
+  const steps = (Y, kd) => Y.flow ? Math.max(1, Math.round(Y.speed * T() / NN.step[kd])) * (Y.direction < 0 ? -1 : 1) : 0;
+  const PARTS = ["ground", "figure", "eyes", "stains"];
+  const kinds = () => [S.rays, S.dress];
+  function drawAt(u) {
+    const G = [];
+    kinds().forEach((Y, kd) => G.push(steps(Y, kd), Y.flow ? Y.stagger : 0, Y.drift, 0));
+    const Sh = S.shimmer, on = Sh.glint ? 1 : 0, rad = Math.PI / 180;
+    gl.useProgram(PS); gl.bindVertexArray(vaoS);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tPl); gl.uniform1i(PS.U("uPl"), 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tAt); gl.uniform1i(PS.U("uAt"), 1);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tAt2); gl.uniform1i(PS.U("uAt2"), 2);
+    gl.uniform2f(PS.U("uWH"), W, H); gl.uniform1f(PS.U("uSc"), SCALE); gl.uniform1f(PS.U("uU"), u);
+    gl.uniform4fv(PS.U("uG"), new Float32Array(G));
+    gl.uniform2f(PS.U("uAtS"), NN.atlas[0], NN.atlas[1]); gl.uniform1f(PS.U("uSd"), NN.sd); gl.uniform1f(PS.U("uRe"), (window.BH_RE || 1.25) / SCALE);
+    gl.uniform4fv(PS.U("uGl"), new Float32Array([on * Sh.rays, 0, 0, Sh.keep, on * Sh.dress, 0, 0, Sh.keep]));
+    gl.uniform4f(PS.U("uGw"), Math.round(Sh.waves), Math.max(Sh.wavelength, 10), Math.max(Sh.sharp, .1), Sh.jitter);
+    gl.uniform4f(PS.U("uGd"), Math.cos(Sh.angle * rad), Math.sin(Sh.angle * rad), Math.cos(Sh.light * rad), Math.sin(Sh.light * rad));
+    const Lt = S.lights || {}, lon = Lt.lights ? 1 : 0;
+    gl.uniform4f(PS.U("uLt"), lon * Lt.rate, Lt.speed, Math.max(Lt.tail, 1), Lt.direction < 0 ? -1 : 1);
+    gl.uniform4f(PS.U("uLt2"), Lt.rays, Lt.dress, T(), 0); gl.uniform2f(PS.U("uLs"), NN.step[0], NN.step[1]);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    for (let k = 0; k < 2; k++) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, ACC[k].f); gl.viewport(0, 0, CW, CH);
+      gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0]); gl.clearBufferfv(gl.COLOR, 1, [0, 0, 0, 0]);
+      gl.uniform1i(PS.U("uKind"), k);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, NI);
+    }
+    gl.disable(gl.BLEND);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, CW, CH);
+    gl.useProgram(PQ); gl.bindVertexArray(vaoQ);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tPlate); gl.uniform1i(PQ.U("uPlate"), 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, ACC[0].t); gl.uniform1i(PQ.U("uAccR"), 1);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, ACC[1].t); gl.uniform1i(PQ.U("uAccD"), 2);
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tVis); gl.uniform1i(PQ.U("uVis"), 3);
+    gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, tL); gl.uniform1i(PQ.U("uL"), 4);
+    gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, ACC[0].t2); gl.uniform1i(PQ.U("uLitR"), 5);
+    gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, ACC[1].t2); gl.uniform1i(PQ.U("uLitD"), 6);
+    gl.uniform3fv(PQ.U("uLight"), hex(S.colours.lights || "#ffffff")); gl.uniform1f(PQ.U("uLamt"), (S.lights && S.lights.strength) ?? 1);
+    gl.uniform3fv(PQ.U("uC"), PARTS.flatMap((k) => hex(S.colours[k] || D.base[k])));
+    gl.uniform3fv(PQ.U("uC0"), PARTS.flatMap((k) => hex(D.base[k])));
+    gl.uniform1f(PQ.U("uTex"), S.colours.texture ?? 1);
+    gl.uniform1f(PQ.U("uNoVis"), window.BH_NOVIS ? 1 : 0); gl.uniform1f(PQ.U("uFlat"), window.BH_FLAT ? 1 : 0);
+    const C_ = S.colours;
+    gl.uniform3fv(PQ.U("uRay"), hex(C_.rays)); gl.uniform3fv(PQ.U("uDress"), hex(C_.dress)); gl.uniform3fv(PQ.U("uSpeck"), hex(C_.speck));
+    gl.uniform3fv(PQ.U("uBlush"), hex(C_.blush)); gl.uniform3fv(PQ.U("uShadow"), hex(C_.shadow));
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.bindVertexArray(null);
+    return u * T();
+  }
+  function rebuild() {}
+  window.drawAt = drawAt;
+  window.BH_SET = (s) => { S = JSON.parse(JSON.stringify(s)); };
+  window.BH_INFO = () => ({ slots: NI, steps: kinds().map((Y, kd) => steps(Y, kd)) });
+  if (RENDER) { window.BH_READY = true; return; }
+
+  // ---------------------------------------------------------------- interactive preview
+  $("sub").textContent = `${W}×${H} · preview ${Math.round(SCALE * 100)}%`;
+  let u = 0, playing = !matchMedia("(prefers-reduced-motion: reduce)").matches, last = performance.now(), frames = 0, fpsT = last;
+  function tick(now) {
+    if (playing) { u = (u + (now - last) / 1000 / T()) % 1; $("scrub").value = u; }
+    last = now;
+    const t = drawAt(u);
+    $("clock").textContent = `${t.toFixed(2)} s`;
+    frames++;
+    if (now - fpsT > 1000) { $("fps").textContent = `${frames} fps`; frames = 0; fpsT = now; }
+    requestAnimationFrame(tick);
+  }
+  const setPlaying = (p) => { playing = p; $("play").textContent = p ? "❚❚" : "▶"; };
+  $("play").onclick = () => setPlaying(!playing);
+  $("scrub").oninput = (e) => { setPlaying(false); u = +e.target.value; };
+  addEventListener("keydown", (e) => { if (e.target.tagName === "INPUT") return; if (e.code === "Space") { e.preventDefault(); setPlaying(!playing); } });
+  const wrap = view.parentElement;
+  function fit() {
+    const F = S.frame || {}, aw = F.tall ? CH * 9 / 16 : CW;
+    const k = Math.max(0.05, Math.min((wrap.clientWidth - 32) / aw, (wrap.clientHeight - 32) / CH));
+    view.style.width = aw * k + "px"; view.style.height = CH * k + "px";
+    view.style.objectFit = F.tall ? "cover" : "fill"; view.style.objectPosition = `${(F.x ?? 0.5) * 100}% 50%`;
+  }
+  new ResizeObserver(fit).observe(wrap); fit();
+
+  const UI = {
+    rays: { title: "The eyes' rays · dots", doc: "Every pink dot of the rays streams out from the eyes along its own ray, each into the place of the dot beyond it, taking on its size, so every whole step is the drawing. Rays that start at an eye come out from under it; at a ray's tip the last dot shrinks away as it drifts on, while a new one grows in at its start. Speed is px a second (a whole number of dots a loop); direction -1 draws them in to the eyes; drift is how far an end dot drifts as it shrinks; stagger lets the rays step at their own moments so nothing pulses.", p: [["flow", 0, 1, 1], ["speed", 0, 160, 1], ["direction", -1, 1, 2], ["drift", 0, 2, 0.05], ["stagger", 0, 1, 0.01]] },
+    dress: { title: "The dress · polka dots", doc: "The dress's dots flow down it, each into the place of the dot below it in its line, along the dress's sides; they slide out of the picture at the bottom, and grow in at the top of the dress. Direction -1 runs them up.", p: [["flow", 0, 1, 1], ["speed", 0, 160, 1], ["direction", -1, 1, 2], ["drift", 0, 2, 0.05], ["stagger", 0, 1, 0.01]] },
+    shimmer: { title: "The shimmer · glints", doc: "Bands of light sweep across the picture (waves: how many a loop; wavelength: px between bands; angle: the way they travel, degrees, 0 to the right, 90 down). As a band passes a dot, the dot's side toward the light (light: the way it comes from, degrees) turns the blush's blue, then fades back as the band moves on. Sharp narrows the bands; jitter lets each dot catch it at its own moment; dress and rays: how strongly each catches it; keep: how much of the drawn blue blush the dots keep between bands.", p: [["glint", 0, 1, 1], ["dress", 0, 1, 0.01], ["rays", 0, 1, 0.01], ["waves", 1, 12, 1], ["wavelength", 100, 2400, 10], ["angle", -180, 180, 1], ["light", -180, 180, 1], ["sharp", 0.5, 30, 0.5], ["jitter", 0, 1, 0.01], ["keep", 0, 1, 0.01]] },
+    lights: { title: "Lights · through the dots", doc: "Light passes along the dots' lines like light through a chandelier: each dot lights up whole as it arrives and dims again behind it, so a streak of lit dots runs along the line. On each line of three dots or more a few at a time, each at its own pace and moment, so they overlap at all intervals. Rate: passes a second on each line (on average); speed: px a second (each a little faster or slower); tail: how far behind the light the dots are still lit, px; strength: how far a lit dot turns the lights' colour. Rays and dress switch them on each; direction 1 sends them out from the eyes and down the dress, -1 the other way. Their colour is in Colours (lights).", p: [["lights", 0, 1, 1], ["rays", 0, 1, 1], ["dress", 0, 1, 1], ["rate", 0, 1, 0.01], ["speed", 30, 1500, 10], ["tail", 10, 600, 5], ["strength", 0, 1, 0.01], ["direction", -1, 1, 2]] },
+    colours: { title: "Colours", doc: "The dots: rays and dress (their pink), speck (the grain in them), blush (the blue, and the glints), shadow (the dark shadow dots that go with them); lights (the colour a dot turns as the light passes it). The still parts, each flattened to one colour: ground (the orange), figure (the black), eyes, stains (the few shadow dots that stay as drawn). Texture lays the drawing's own grain and specks back over the still parts: 1 as drawn, 0 flat. Set a dot colour to green to check for a stuck dot.", p: [["rays"], ["dress"], ["speck"], ["blush"], ["shadow"], ["lights"], ["ground"], ["figure"], ["eyes"], ["stains"], ["texture", 0, 1, 0.01]] },
+    loop: { title: "Loop", doc: "Length of the loop (s) and the video's frame rate.", p: [["seconds", 5, 60, 1], ["fps", 24, 60, 6]] },
+    frame: { title: "Frame", doc: "Tall 1 shows the 9:16 cut the tall render makes; x slides it across the drawing (0 left, 0.5 middle, 1 right).", p: [["tall", 0, 1, 1], ["x", 0, 1, 0.01]] },
+  };
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  let rebuildTimer = null;
+  const changed = () => { try { markPreset(); } catch (e) {} fit(); clearTimeout(rebuildTimer); rebuildTimer = setTimeout(rebuild, 60); renderOut(); const d = !same(S, DEFAULTS); $("status").textContent = d ? "changed here · copy to keep" : ""; $("status").className = "status" + (d ? " dirty" : ""); };
+  const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === "class") e.className = v; else e.setAttribute(k, v); } for (const k of kids) if (k != null) e.append(k); return e; };
+  function buildUI() {
+    const box = $("groups"); box.innerHTML = "";
+    for (const [gk, G] of Object.entries(UI)) {
+      const sec = el("div", { class: "grp" }, el("h2", {}, G.title), el("p", { class: "doc" }, G.doc));
+      for (const [key, lo, hi, step] of G.p) {
+        const row = el("div", { class: "param" + (same(S[gk][key], DEFAULTS[gk][key]) ? "" : " changed") }, el("label", { title: key }, key));
+        const mark = () => row.classList.toggle("changed", !same(S[gk][key], DEFAULTS[gk][key]));
+        const v = S[gk][key];
+        if (typeof v === "string") {
+          const c = el("input", { type: "color", value: v }), t = el("input", { type: "text", value: v, size: 8, spellcheck: "false" });
+          c.oninput = () => { t.value = c.value; S[gk][key] = c.value; mark(); changed(); };
+          t.onchange = () => { if (/^#[0-9a-fA-F]{6}$/.test(t.value)) { c.value = t.value; S[gk][key] = t.value.toLowerCase(); mark(); changed(); } else t.value = S[gk][key]; };
+          row.append(c, t);
+        } else if (Array.isArray(v)) {
+          const pr = el("div", { class: "pair wide" });
+          v.forEach((x, i) => { const n = el("input", { type: "number", min: lo, max: hi, step, value: x }); n.onchange = () => { S[gk][key][i] = +n.value; mark(); changed(); }; pr.append(n); });
+          row.append(pr);
+        } else {
+          const r = el("input", { type: "range", min: lo, max: hi, step, value: v }), n = el("input", { type: "number", min: lo, max: hi, step, value: v });
+          r.oninput = () => { n.value = r.value; S[gk][key] = +r.value; mark(); changed(); };
+          n.onchange = () => { r.value = n.value; S[gk][key] = +n.value; mark(); changed(); };
+          row.append(r, n);
+        }
+        sec.append(row);
+      }
+      box.append(sec);
+    }
+  }
+  const fmt = (v) => Array.isArray(v) ? "[" + v.map(fmt).join(", ") + "]" : typeof v === "number" ? String(Math.round(v * 10000) / 10000) : JSON.stringify(v);
+  function outText() {
+    const d = new Date(), z = (x) => String(x).padStart(2, "0");
+    const lines = [`# splendid · settings from the preview, copied ${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`];
+    const ch = [];
+    for (const [gk, grp] of Object.entries(S)) for (const [k, v] of Object.entries(grp)) if (!same(v, DEFAULTS[gk][k])) ch.push(`${gk}.${k} ${fmt(DEFAULTS[gk][k])} → ${fmt(v)}`);
+    lines.push(ch.length ? `# changed here: ${ch.join(", ")}` : "# nothing changed here");
+    for (const [gk, grp] of Object.entries(S)) lines.push(`${gk}: {${Object.entries(grp).map(([k, v]) => `${k}: ${fmt(v)}`).join(", ")}}`);
+    return lines.join("\n");
+  }
+  function renderOut() { $("yaml").textContent = outText(); }
+  function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("show"), 2200); }
+  $("copy").onclick = async () => {
+    const t = outText(), n = (t.split("\n")[1].match(/→/g) || []).length;
+    try { await navigator.clipboard.writeText(t); } catch { const a = el("textarea"); a.value = t; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); }
+    toast(`copied settings · ${n ? n + " changed" : "nothing changed"}`);
+  };
+  // presets: each is the built settings with a few values changed
+  const PRESETS = Object.entries(D.presets || {});
+  const made = (ov) => { const s = JSON.parse(JSON.stringify(DEFAULTS)); for (const [g, kv] of Object.entries(ov || {})) Object.assign(s[g], kv); return s; };
+  let presetAt = 0;
+  const sansFrame = (s) => { const c = { ...s }; delete c.frame; return c; };    // the framing stays put across presets
+  function markPreset() { [...$("presets").querySelectorAll("button")].forEach((b, i) => b.setAttribute("aria-pressed", String(i === presetAt && same(sansFrame(S), sansFrame(made(PRESETS[i][1])))))); }
+  function usePreset(i) { presetAt = (i + PRESETS.length) % PRESETS.length; const fr = S.frame; S = made(PRESETS[presetAt][1]); if (fr) S.frame = { ...fr }; rebuild(); buildUI(); changed(); }
+  PRESETS.forEach(([name], i) => { const b = el("button", { type: "button", "aria-pressed": "false" }, name); b.onclick = () => usePreset(i); $("presets").append(b); });
+  if (PRESETS.length) $("presets").append(el("span", { class: "hint" }, "← → to cycle"));
+  addEventListener("keydown", (e) => { if (e.target.tagName === "INPUT" || !PRESETS.length) return; if (e.code === "ArrowRight") usePreset(presetAt + 1); else if (e.code === "ArrowLeft") usePreset(presetAt - 1); });
+  $("reset").onclick = () => { if (PRESETS.length) usePreset(0); else { S = JSON.parse(JSON.stringify(DEFAULTS)); buildUI(); changed(); } };
+
+  buildUI(); renderOut();
+  setPlaying(playing);
+  requestAnimationFrame((t) => { last = t; fpsT = t; tick(t); });
+  } catch (err) { fail(err && err.message ? err.message : err); }
+})();
+</script>
+<!--SKELETON-->
+<script>
+// (play it: the loop's own clock, so every screen shows the same moment; a still where motion is unwelcome)
+(function () {
+  const view = document.getElementById("view");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function start() {
+    if (window.BH_ERROR || typeof window.drawAt !== "function") return;        // (the still stays)
+    const T = window.BH_DATA.settings.loop.seconds;
+    const t0 = performance.now();
+    window.drawAt(0); view.classList.add("on");
+    if (still) return;
+    (function tick(now) { window.drawAt(((now - t0) / 1000 / T) % 1); requestAnimationFrame(tick); })(t0);
+  }
+  (function wait() {
+    if (window.BH_READY) return start();
+    if (window.BH_ERROR) return;
+    setTimeout(wait, 50);
+  })();
+})();
+</script>
+</body>
+</html>
