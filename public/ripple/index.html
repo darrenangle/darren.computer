@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#060506">
+<meta name="theme-color" content="#090800">
 <title>darren.computer</title>
 <link rel="preload" href="poster.jpg" as="image">
 <style>
-  html, body { margin: 0; height: 100%; background: #060506; overflow: hidden; }
+  html, body { margin: 0; height: 100%; background: #090800; overflow: hidden; }
   /* (wide screens: the whole picture at its own 4:5, as large as fits, centred. Tall screens (phones): as tall as the
      screen, up to a 9:16 window, the picture filling it and cut at its sides the way the tall render cuts it) */
   .stage { position: fixed; inset: 0; display: grid; place-items: center; }
@@ -22,7 +22,7 @@
 </head>
 <body>
 <div class="stage"><div class="frame">
-  <img src="poster.jpg" alt="A black figure with shining pink eyes, rays of pink dots streaming from them and a polka-dot dress, on orange" decoding="async">
+  <img src="poster.jpg" alt="A man with a laptop sits on a dark hill of white dashes beneath a vast red fingerprint of rings, turning in the night" decoding="async">
   <canvas id="view" aria-hidden="true"></canvas>
 </div></div>
 <script>
@@ -69,11 +69,13 @@
   precision highp float; precision highp int;
   layout(location = 0) in vec2 aC; layout(location = 1) in vec4 aI; layout(location = 2) in vec4 aJ;
   uniform sampler2D uPl; uniform vec2 uWH; uniform float uSc, uU;
-  uniform vec4 uG[2];             // per kind (the eyes' rays, the dress's dots): places a loop (signed: the way), stagger, drift, -
+  uniform vec4 uG[2];             // per kind (the rings' dashes, the hill's): places a loop (signed: the way), stagger, drift, -
   uniform int uKind;              // (the kind drawn this pass)
   uniform vec4 uLt;               // the lights: rate (flights a second on a line, on average), speed px/s, tail px, direction
   uniform vec4 uLt2;              // on for the rays, on for the dress, loop seconds, -
-  uniform vec2 uLs;               // px a place: the rays', the dress's
+  uniform vec2 uLs;               // px a place: the rings', the hill's
+  uniform vec4 uRp;               // the ripple: strength, fronts a loop, px between fronts, tail px (behind a front)
+  uniform vec4 uRp2;              // outward (1) or in (-1), rise px (ahead of a front), jitter, -
   flat out float vLit;
   out vec2 vP; flat out vec4 vA, vB; flat out vec4 vAo, vBo; flat out vec4 vS; flat out int vK; flat out vec3 vT; flat out vec4 vC;
   int ROW, MM; bool RV;
@@ -89,7 +91,7 @@
     vec4 G = uG[g];
     RV = G.x < 0.;                                      // (this line running backwards now)
     float goT = (RV ? aJ.w : aJ.z) * G.z, goH = (RV ? aJ.z : aJ.w) * G.z;
-    float ph = abs(G.x) * uU + G.y * aJ.y;
+    float ph = abs(G.x) * G.w + G.y * aJ.y;            // (G.w: how far through the loop's steps this kind is now)
     float p = tw == 1 ? float(m - 1) + fract(ph) : mod(float(e) + ph, float(m));
     int i = min(int(floor(p)), m - 1); float f = p - float(i);
     vec4 L0 = Q(0, 0), E0 = Q(m - 1, 0);
@@ -154,74 +156,65 @@
         }
       }
     }
+    // (the ripple: fronts of light going out through the rings ring by ring, by each place's ring number (how far out
+    // across the ridges it lies), a whole number a loop; a dash lights as a front reaches its ring, dims behind it)
+    if (g == 0 && uRp.x > 0.) {
+      float rn = tw == 1 ? Q(0, 3).y : (i < m - 1 ? mix(Q(i, 3).y, Q(i + 1, 3).y, f) : Q(m - 1, 3).y);
+      rn += uRp2.z * (hs - .5) * 60.;
+      float lam = uRp.z, x = mod(uRp2.x * lam * uRp.y * uU - uRp2.x * rn, lam);
+      float l = max(x < uRp.w ? pow(1. - x / uRp.w, 1.6) : 0., smoothstep(lam - uRp2.y, lam, x));
+      vLit = max(vLit, l * uRp.x);
+    }
     if (sz <= .001 || g != uKind) pos = vec2(-1e5);
     gl_Position = vec4(pos.x / uWH.x * 2. - 1., 1. - pos.y / uWH.y * 2., 0., 1.);
   }`;
-  // each dot's coverage, and its colours (blue blush, shade toward the shadow's dark, grain speck) weighted by it,
-  // each read from the two shapes it is between and blended as they are; the glint: a band of light sweeping across,
-  // a whole number of times a loop, that turns each dot's side toward the light blue as it passes
+  // each dash's coverage and its tone (how lilac or white, its own grain kept), each read from the two shapes it is
+  // between and blended as they are; and how lit it is
   const FS = `#version 300 es
   precision highp float;
-  uniform sampler2D uAt, uAt2; uniform vec2 uAtS; uniform float uSd, uRe, uU;
-  uniform vec4 uGl[2];      // per kind: glint amount, -, -, keep (how much of the drawn blush stays)
-  uniform vec4 uGw;         // waves a loop, wavelength px, sharpness, jitter
-  uniform vec4 uGd;         // the band's way (unit), the light's way (unit)
+  uniform sampler2D uAt; uniform vec2 uAtS; uniform float uSd, uRe;
   in vec2 vP; flat in vec4 vA, vB; flat in vec4 vAo, vBo; flat in vec4 vS; flat in int vK; flat in vec3 vT; flat in vec4 vC; flat in float vLit;
   layout(location = 0) out vec4 o; layout(location = 1) out vec4 o2;
-  vec3 at_;
+  float tn_;
   vec2 rot(vec2 v, float a) { float c = cos(a), s = sin(a); return vec2(c * v.x - s * v.y, s * v.x + c * v.y); }
-  float sdOf(vec4 R, vec2 off, vec2 k, float th) {          // (the dot's distance; its colours in at_)
+  float sdOf(vec4 R, vec2 off, vec2 k, float th) {
     vec2 l = off + rot(k * rot(vP, -vT.z), th);
     vec2 lc = clamp(l, vec2(.5), R.zw - .5);
     vec2 uv = (R.xy + lc) / uAtS;
-    vec3 a = texture(uAt, uv).rgb; at_ = vec3(a.g, a.b, texture(uAt2, uv).r);
+    vec3 a = texture(uAt, uv).rgb; tn_ = a.g;
     return (a.r * 2. * uSd - uSd - length(l - lc)) / k.x;
   }
   void main() {
-    float sa = sdOf(vA, vAo.xy, vS.xy, vT.x); vec3 ca = at_;
-    float sb = sdOf(vB, vBo.xy, vS.zw, vT.y); vec3 cb = at_;
+    float sa = sdOf(vA, vAo.xy, vS.xy, vT.x); float ta = tn_;
+    float sb = sdOf(vB, vBo.xy, vS.zw, vT.y); float tb = tn_;
     float sd = (mix(sa, sb, vAo.z) + vBo.z) * vAo.w;
     float t = clamp((sd + uRe) / (2. * uRe), 0., 1.); t = t * t * (3. - 2. * t);
-    vec3 c = mix(ca, cb, vAo.z);
-    vec4 G = uGl[vK];
-    float bl = c.x * G.w;
-    if (G.x > 0.) {
-      float ph = dot(vC.xy, uGd.xy) / uGw.y - uGw.x * uU + uGw.w * vC.w;
-      float band = pow(.5 + .5 * cos(6.28318531 * ph), uGw.z);
-      float side = smoothstep(-.3, .85, dot(vP * vAo.w / max(vC.z, 1.), uGd.zw));
-      bl = max(bl, G.x * band * side);
-    }
-    o = vec4(t, t * bl, t * c.y, t * c.z);
+    o = vec4(t, t * mix(ta, tb, vAo.z), 0., 0.);
     o2 = vec4(t * vLit, 0., 0., 0.);
   }`;
 
   const VQ = `#version 300 es
   layout(location = 0) in vec2 a; out vec2 vq; void main() { vq = vec2(a.x * .5 + .5, .5 - a.y * .5); gl_Position = vec4(a, 0., 1.); }`;
-  // the picture: the still parts (the ground, the figure, the eyes, the shadow dots that stay), each its own colour
-  // with the drawing's grain laid back over it; then the rays' dots (never over the eyes: they come out from under
-  // them) and the dress's dots, each pixel's colour from its blush, shade and speck
+  // the picture: the still parts (the sky, the orange field, the black hill, the man, his laptop's screen), each its
+  // own colour with the drawing's grain laid back over it; then the rings' dashes (on the field only: behind the man,
+  // the hill and the sky's edge) and the hill's (on the hill only), each turning the lights' colour as it is lit
   const FQ = `#version 300 es
   precision highp float;
-  uniform sampler2D uPlate, uAccR, uAccD, uVis, uL, uLitR, uLitD; uniform float uNoVis, uTex, uFlat, uLamt; uniform vec3 uLight;
-  uniform vec3 uC[4], uC0[4];   // the still parts' colours, and as drawn: ground, figure, eyes, stains
-  uniform vec3 uRay, uDress, uSpeck, uBlush, uShadow;
+  uniform sampler2D uPlate, uAccR, uAccD, uVis, uL, uL2, uLitR, uLitD; uniform float uNoVis, uTex, uLamt, uScr; uniform vec3 uLight;
+  uniform vec3 uC[5], uC0[5];   // the still parts' colours, and as drawn: sky, field, hill, figure, screen
+  uniform vec3 uRing, uHill;
   in vec2 vq; out vec4 o;
-  vec3 dot_(vec4 a, vec3 base) {
-    vec3 k = a.gba / max(a.r, 1e-4) * (1. - uFlat);           // (uFlat: a check, each dot its plain colour)
-    return mix(mix(mix(base, uSpeck, clamp(k.z, 0., 1.)), uBlush, clamp(k.x, 0., 1.)), uShadow, clamp(k.y, 0., 1.));
-  }
   void main() {
-    vec3 l = texture(uL, vq).rgb; float lf = clamp(1. - l.r - l.g - l.b, 0., 1.);
-    vec3 fc = l.r * uC[0] + lf * uC[1] + l.g * uC[2] + l.b * uC[3];
-    vec3 fc0 = l.r * uC0[0] + lf * uC0[1] + l.g * uC0[2] + l.b * uC0[3];
+    vec3 l = texture(uL, vq).rgb; float sc = texture(uL2, vq).r; float lf = clamp(1. - l.r - l.g - l.b - sc, 0., 1.);
+    vec3 fc = l.r * uC[0] + l.g * uC[1] + l.b * uC[2] + lf * uC[3] + sc * mix(uC[4], uLight, uScr);
+    vec3 fc0 = l.r * uC0[0] + l.g * uC0[1] + l.b * uC0[2] + lf * uC0[3] + sc * uC0[4];
     vec3 col = clamp(fc + uTex * (texture(uPlate, vq).rgb - fc0), 0., 1.);
     vec3 v = max(texture(uVis, vq).rgb, vec3(uNoVis));
     vec2 aq = vec2(vq.x, 1. - vq.y);
-    vec4 d = texture(uAccD, aq), r = texture(uAccR, aq);
-    // (a dot as lit as the lights have it: its colour toward the lights')
-    float ld = clamp(texture(uLitD, aq).r / max(d.r, 1e-4), 0., 1.) * uLamt, lr = clamp(texture(uLitR, aq).r / max(r.r, 1e-4), 0., 1.) * uLamt;
-    col = mix(col, mix(dot_(d, uDress), uLight, ld), clamp(d.r, 0., 1.) * v.g);
-    col = mix(col, mix(dot_(r, uRay), uLight, lr), clamp(r.r, 0., 1.) * v.r);
+    vec4 r = texture(uAccR, aq), d = texture(uAccD, aq);
+    float lr = clamp(texture(uLitR, aq).r / max(r.r, 1e-4), 0., 1.) * uLamt, ld = clamp(texture(uLitD, aq).r / max(d.r, 1e-4), 0., 1.) * uLamt;
+    col = mix(col, mix(uRing, uLight, lr), clamp(r.g, 0., 1.) * v.r);
+    col = mix(col, mix(uHill, uLight, ld), clamp(d.g, 0., 1.) * v.g);
     o = vec4(col, 1.);
   }`;
   function prog(vs, fs) {
@@ -239,8 +232,8 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return t;
   }
-  const tPlate = texImg(IM.plate, gl.LINEAR), tAt = texImg(IM.atlas, gl.LINEAR), tAt2 = texImg(IM.atlas2, gl.LINEAR), tVis = texImg(IM.vis, gl.LINEAR);
-  const tL = texImg(IM.layers, gl.LINEAR);
+  const tPlate = texImg(IM.plate, gl.LINEAR), tAt = texImg(IM.atlas, gl.LINEAR), tVis = texImg(IM.vis, gl.LINEAR);
+  const tL = texImg(IM.layers, gl.LINEAR), tL2 = texImg(IM.layers2, gl.LINEAR);
   const tPl = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tPl);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, NN.tw, NN.rows, 0, gl.RGBA, gl.FLOAT, b64f(NN.places));
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
@@ -275,26 +268,40 @@
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 
   // (how many places a loop each kind steps: a whole number, nearest the speed asked)
+  // (the surge: how far through its steps a kind is at u. Its pace swings between slow and fast, surges times a loop,
+  // slowest at the start of each surge and fastest at peak (0..1 of the way through it), smoothly both ways, so the loop
+  // still closes with no jolt; on average the speed asked. surge 0: steady)
+  function surge(Y, u) {
+    const a = Math.min(Math.max(Y.surge || 0, 0), .95), k = Math.max(1, Math.round(Y.surges || 1));
+    if (a <= 0) return u;
+    const pk = Math.min(Math.max(Y.peak ?? .5, .05), .95), x = k * u, n = Math.floor(x), f = x - n;
+    const F = f < pk ? f - a * pk / Math.PI * Math.sin(Math.PI * f / pk)
+                     : f - a * (1 - pk) / Math.PI * Math.sin(2 * Math.PI * (.5 + .5 * (f - pk) / (1 - pk)));
+    return (n + F) / k;
+  }
   const steps = (Y, kd) => Y.flow ? Math.max(1, Math.round(Y.speed * T() / NN.step[kd])) * (Y.direction < 0 ? -1 : 1) : 0;
-  const PARTS = ["ground", "figure", "eyes", "stains"];
-  const kinds = () => [S.rays, S.dress];
+  const PARTS = ["sky", "field", "hill", "figure", "screen"];
+  const kinds = () => [S.rings, S.hill];
+  // (the ripple: a whole number of fronts a loop, nearest the speed asked at the spacing asked)
+  function ripple() {
+    const R = S.ripple || {};
+    const lam = Math.max(R.spacing, 50), fronts = Math.max(1, Math.round(R.speed * T() / lam));
+    return { on: R.ripple ? R.strength : 0, lam, fronts, tail: Math.max(R.tail, 1), rise: Math.max(R.rise, 1), dir: R.direction < 0 ? -1 : 1, jitter: R.jitter };
+  }
   function drawAt(u) {
     const G = [];
-    kinds().forEach((Y, kd) => G.push(steps(Y, kd), Y.flow ? Y.stagger : 0, Y.drift, 0));
-    const Sh = S.shimmer, on = Sh.glint ? 1 : 0, rad = Math.PI / 180;
+    kinds().forEach((Y, kd) => G.push(steps(Y, kd), Y.flow ? Y.stagger : 0, Y.drift, surge(Y, u)));
     gl.useProgram(PS); gl.bindVertexArray(vaoS);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tPl); gl.uniform1i(PS.U("uPl"), 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tAt); gl.uniform1i(PS.U("uAt"), 1);
-    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tAt2); gl.uniform1i(PS.U("uAt2"), 2);
     gl.uniform2f(PS.U("uWH"), W, H); gl.uniform1f(PS.U("uSc"), SCALE); gl.uniform1f(PS.U("uU"), u);
     gl.uniform4fv(PS.U("uG"), new Float32Array(G));
     gl.uniform2f(PS.U("uAtS"), NN.atlas[0], NN.atlas[1]); gl.uniform1f(PS.U("uSd"), NN.sd); gl.uniform1f(PS.U("uRe"), (window.BH_RE || 1.25) / SCALE);
-    gl.uniform4fv(PS.U("uGl"), new Float32Array([on * Sh.rays, 0, 0, Sh.keep, on * Sh.dress, 0, 0, Sh.keep]));
-    gl.uniform4f(PS.U("uGw"), Math.round(Sh.waves), Math.max(Sh.wavelength, 10), Math.max(Sh.sharp, .1), Sh.jitter);
-    gl.uniform4f(PS.U("uGd"), Math.cos(Sh.angle * rad), Math.sin(Sh.angle * rad), Math.cos(Sh.light * rad), Math.sin(Sh.light * rad));
     const Lt = S.lights || {}, lon = Lt.lights ? 1 : 0;
     gl.uniform4f(PS.U("uLt"), lon * Lt.rate, Lt.speed, Math.max(Lt.tail, 1), Lt.direction < 0 ? -1 : 1);
-    gl.uniform4f(PS.U("uLt2"), Lt.rays, Lt.dress, T(), 0); gl.uniform2f(PS.U("uLs"), NN.step[0], NN.step[1]);
+    gl.uniform4f(PS.U("uLt2"), Lt.rings, Lt.hill, T(), 0); gl.uniform2f(PS.U("uLs"), NN.step[0], NN.step[1]);
+    const Rp = ripple();
+    gl.uniform4f(PS.U("uRp"), Rp.on, Rp.fronts, Rp.lam, Rp.tail); gl.uniform4f(PS.U("uRp2"), Rp.dir, Rp.rise, Rp.jitter, 0);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     for (let k = 0; k < 2; k++) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, ACC[k].f); gl.viewport(0, 0, CW, CH);
@@ -313,13 +320,18 @@
     gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, ACC[0].t2); gl.uniform1i(PQ.U("uLitR"), 5);
     gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, ACC[1].t2); gl.uniform1i(PQ.U("uLitD"), 6);
     gl.uniform3fv(PQ.U("uLight"), hex(S.colours.lights || "#ffffff")); gl.uniform1f(PQ.U("uLamt"), (S.lights && S.lights.strength) ?? 1);
+    gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, tL2); gl.uniform1i(PQ.U("uL2"), 7);
     gl.uniform3fv(PQ.U("uC"), PARTS.flatMap((k) => hex(S.colours[k] || D.base[k])));
     gl.uniform3fv(PQ.U("uC0"), PARTS.flatMap((k) => hex(D.base[k])));
     gl.uniform1f(PQ.U("uTex"), S.colours.texture ?? 1);
-    gl.uniform1f(PQ.U("uNoVis"), window.BH_NOVIS ? 1 : 0); gl.uniform1f(PQ.U("uFlat"), window.BH_FLAT ? 1 : 0);
+    gl.uniform1f(PQ.U("uNoVis"), window.BH_NOVIS ? 1 : 0);
     const C_ = S.colours;
-    gl.uniform3fv(PQ.U("uRay"), hex(C_.rays)); gl.uniform3fv(PQ.U("uDress"), hex(C_.dress)); gl.uniform3fv(PQ.U("uSpeck"), hex(C_.speck));
-    gl.uniform3fv(PQ.U("uBlush"), hex(C_.blush)); gl.uniform3fv(PQ.U("uShadow"), hex(C_.shadow));
+    gl.uniform3fv(PQ.U("uRing"), hex(C_.rings)); gl.uniform3fv(PQ.U("uHill"), hex(C_.hill_dashes));
+    gl.uniform3fv(PQ.U("uLight"), hex(C_.lights || "#ffffff")); gl.uniform1f(PQ.U("uLamt"), 1);
+    // (the laptop's screen: lit as each front leaves the rings' core)
+    const x0 = (((Rp.dir * Rp.lam * Rp.fronts * u) % Rp.lam) + Rp.lam) % Rp.lam;
+    const l0 = Math.max(x0 < Rp.tail ? Math.pow(1 - x0 / Rp.tail, 1.6) : 0, x0 > Rp.lam - Rp.rise ? (x0 - Rp.lam + Rp.rise) / Rp.rise : 0);
+    gl.uniform1f(PQ.U("uScr"), Rp.on * ((S.ripple || {}).screen || 0) * l0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.bindVertexArray(null);
     return u * T();
@@ -356,11 +368,11 @@
   new ResizeObserver(fit).observe(wrap); fit();
 
   const UI = {
-    rays: { title: "The eyes' rays · dots", doc: "Every pink dot of the rays streams out from the eyes along its own ray, each into the place of the dot beyond it, taking on its size, so every whole step is the drawing. Rays that start at an eye come out from under it; at a ray's tip the last dot shrinks away as it drifts on, while a new one grows in at its start. Speed is px a second (a whole number of dots a loop); direction -1 draws them in to the eyes; drift is how far an end dot drifts as it shrinks; stagger lets the rays step at their own moments so nothing pulses.", p: [["flow", 0, 1, 1], ["speed", 0, 160, 1], ["direction", -1, 1, 2], ["drift", 0, 2, 0.05], ["stagger", 0, 1, 0.01]] },
-    dress: { title: "The dress · polka dots", doc: "The dress's dots flow down it, each into the place of the dot below it in its line, along the dress's sides; they slide out of the picture at the bottom, and grow in at the top of the dress. Direction -1 runs them up.", p: [["flow", 0, 1, 1], ["speed", 0, 160, 1], ["direction", -1, 1, 2], ["drift", 0, 2, 0.05], ["stagger", 0, 1, 0.01]] },
-    shimmer: { title: "The shimmer · glints", doc: "Bands of light sweep across the picture (waves: how many a loop; wavelength: px between bands; angle: the way they travel, degrees, 0 to the right, 90 down). As a band passes a dot, the dot's side toward the light (light: the way it comes from, degrees) turns the blush's blue, then fades back as the band moves on. Sharp narrows the bands; jitter lets each dot catch it at its own moment; dress and rays: how strongly each catches it; keep: how much of the drawn blue blush the dots keep between bands.", p: [["glint", 0, 1, 1], ["dress", 0, 1, 0.01], ["rays", 0, 1, 0.01], ["waves", 1, 12, 1], ["wavelength", 100, 2400, 10], ["angle", -180, 180, 1], ["light", -180, 180, 1], ["sharp", 0.5, 30, 0.5], ["jitter", 0, 1, 0.01], ["keep", 0, 1, 0.01]] },
-    lights: { title: "Lights · through the dots", doc: "Light passes along the dots' lines like light through a chandelier: each dot lights up whole as it arrives and dims again behind it, so a streak of lit dots runs along the line. On each line of three dots or more a few at a time, each at its own pace and moment, so they overlap at all intervals. Rate: passes a second on each line (on average); speed: px a second (each a little faster or slower); tail: how far behind the light the dots are still lit, px; strength: how far a lit dot turns the lights' colour. Rays and dress switch them on each; direction 1 sends them out from the eyes and down the dress, -1 the other way. Their colour is in Colours (lights).", p: [["lights", 0, 1, 1], ["rays", 0, 1, 1], ["dress", 0, 1, 1], ["rate", 0, 1, 0.01], ["speed", 30, 1500, 10], ["tail", 10, 600, 5], ["strength", 0, 1, 0.01], ["direction", -1, 1, 2]] },
-    colours: { title: "Colours", doc: "The dots: rays and dress (their pink), speck (the grain in them), blush (the blue, and the glints), shadow (the dark shadow dots that go with them); lights (the colour a dot turns as the light passes it). The still parts, each flattened to one colour: ground (the orange), figure (the black), eyes, stains (the few shadow dots that stay as drawn). Texture lays the drawing's own grain and specks back over the still parts: 1 as drawn, 0 flat. Set a dot colour to green to check for a stuck dot.", p: [["rays"], ["dress"], ["speck"], ["blush"], ["shadow"], ["lights"], ["ground"], ["figure"], ["eyes"], ["stains"], ["texture", 0, 1, 0.01]] },
+    rings: { title: "The rings · dashes", doc: "The lilac dashes flow along their own ridges round the core, each into the place of the next one along its ridge, so every whole step is the drawing; the long ridges are cut into dash lengths that overlap where they were cut, so they stay whole while together. They slide out of sight behind the man, the hill, the sky's edge and the picture's edge; where a ridge ends in the open its last dash shrinks away as a new one grows in at its start. Speed px a second (a whole number of dashes a loop); direction 1 clockwise, -1 the other way; drift: how far an end dash drifts as it shrinks; stagger lets the ridges step at their own moments. The spin can surge: surge is how far its pace swings between slow and fast (0 steady, 0.9 nearly stopping then racing), surges how many times a loop, peak where in each surge it is fastest (0.5 the middle; 0.85 starts slow, winds up through most of it, then eases back to slow just in time for the loop to close). Speed is the average.", p: [["flow", 0, 1, 1], ["speed", 0, 400, 1], ["direction", -1, 1, 2], ["drift", 0, 2, 0.05], ["stagger", 0, 1, 0.01], ["surge", 0, 0.95, 0.01], ["surges", 1, 8, 1], ["peak", 0.05, 0.95, 0.01]] },
+    hill: { title: "The hill · dashes", doc: "The white dashes run down the hill along their own axes, coming over the crest from behind it and sliding out of the picture at the bottom. Direction -1 runs them up to the crest. Surge, surges and peak as for the rings.", p: [["flow", 0, 1, 1], ["speed", 0, 400, 1], ["direction", -1, 1, 2], ["drift", 0, 2, 0.05], ["stagger", 0, 1, 0.01], ["surge", 0, 0.95, 0.01], ["surges", 1, 8, 1], ["peak", 0.05, 0.95, 0.01]] },
+    ripple: { title: "The ripple · light through the rings", doc: "Fronts of light go out from the core through the rings, ring by ring, following the fingerprint's own rings: a dash lights as a front reaches it (rise: px ahead of the front it begins) and dims again behind it (tail px). Spacing: px between fronts; speed: px a second (a whole number of fronts a loop); direction -1 draws them in to the core; jitter lets each dash catch it a little early or late; strength: how far a lit dash turns the lights' colour. Screen: how far the laptop's screen lights as each front leaves the core.", p: [["ripple", 0, 1, 1], ["strength", 0, 1, 0.01], ["speed", 10, 400, 1], ["spacing", 100, 2000, 10], ["tail", 10, 800, 5], ["rise", 2, 200, 1], ["jitter", 0, 1, 0.01], ["direction", -1, 1, 2], ["screen", 0, 1, 0.01]] },
+    lights: { title: "Lights · along the ridges", doc: "Light passes along the dashes' lines like light through a chandelier: each dash lights whole as it arrives and dims behind it, so a streak of lit dashes runs along a ridge (or down the hill). Rate: passes a second on each line (on average); speed px a second; tail px; direction 1 the way the lines are stored (clockwise round the rings, down the hill), -1 the other way.", p: [["lights", 0, 1, 1], ["rings", 0, 1, 1], ["hill", 0, 1, 1], ["rate", 0, 1, 0.01], ["speed", 30, 1500, 10], ["tail", 10, 600, 5], ["direction", -1, 1, 2]] },
+    colours: { title: "Colours", doc: "The dashes: rings (the lilac), hill_dashes (the white), lights (the colour a dash turns as light passes it, and the screen as it lights). The still parts, each flattened to one colour: sky, field (the orange), hill (its black), figure (the man), screen (the laptop's). Texture lays the drawing's own grain back over the still parts: 1 as drawn, 0 flat. Set a dash colour to green to check for a stuck dash.", p: [["rings"], ["hill_dashes"], ["lights"], ["sky"], ["field"], ["hill"], ["figure"], ["screen"], ["texture", 0, 1, 0.01]] },
     loop: { title: "Loop", doc: "Length of the loop (s) and the video's frame rate.", p: [["seconds", 5, 60, 1], ["fps", 24, 60, 6]] },
     frame: { title: "Frame", doc: "Tall 1 shows the 9:16 cut the tall render makes; x slides it across the drawing (0 left, 0.5 middle, 1 right).", p: [["tall", 0, 1, 1], ["x", 0, 1, 0.01]] },
   };
@@ -399,7 +411,7 @@
   const fmt = (v) => Array.isArray(v) ? "[" + v.map(fmt).join(", ") + "]" : typeof v === "number" ? String(Math.round(v * 10000) / 10000) : JSON.stringify(v);
   function outText() {
     const d = new Date(), z = (x) => String(x).padStart(2, "0");
-    const lines = [`# splendid · settings from the preview, copied ${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`];
+    const lines = [`# ripple · settings from the preview, copied ${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`];
     const ch = [];
     for (const [gk, grp] of Object.entries(S)) for (const [k, v] of Object.entries(grp)) if (!same(v, DEFAULTS[gk][k])) ch.push(`${gk}.${k} ${fmt(DEFAULTS[gk][k])} → ${fmt(v)}`);
     lines.push(ch.length ? `# changed here: ${ch.join(", ")}` : "# nothing changed here");
