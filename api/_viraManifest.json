@@ -1,0 +1,500 @@
+{
+  "project": "ViraCocha \u2014 1.618",
+  "tracks": [
+    {
+      "id": "01-davinci",
+      "number": "01",
+      "title": "DaVinci",
+      "versions": [
+        {
+          "id": "01-davinci",
+          "role": "primary",
+          "aspects": [
+            {
+              "key": "16x9",
+              "label": "16:9",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/01-davinci_16x9.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/01-davinci_16x9.jpg",
+              "previewBytes": 20393985,
+              "width": 2880,
+              "height": 1620,
+              "bytes": 218138233,
+              "driveUrl": "https://drive.google.com/file/d/1pM9tUPwacSRLEQNu3PeFpQCk7CaWIHrD/view?usp=sharing"
+            },
+            {
+              "key": "4x5",
+              "label": "4:5",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/01-davinci_4x5.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/01-davinci_4x5.jpg",
+              "previewBytes": 16307230,
+              "width": 1296,
+              "height": 1620,
+              "bytes": 136316050,
+              "driveUrl": "https://drive.google.com/file/d/1xfLG88_m5mL3-5h5Hf3vpQDC0Y6ytTQS/view?usp=sharing"
+            },
+            {
+              "key": "1x1",
+              "label": "1:1",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/01-davinci_1x1.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/01-davinci_1x1.jpg",
+              "previewBytes": 14249371,
+              "width": 1620,
+              "height": 1620,
+              "bytes": 176266098,
+              "driveUrl": "https://drive.google.com/file/d/1XDJKw5gUADFi5DIcgdzQRkgUTocDRC5X/view?usp=sharing"
+            },
+            {
+              "key": "9x16",
+              "label": "9:16",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/01-davinci_9x16.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/01-davinci_9x16.jpg",
+              "previewBytes": 13740910,
+              "width": 910,
+              "height": 1620,
+              "bytes": 104244223,
+              "driveUrl": "https://drive.google.com/file/d/1Np4Jbk-D5NLhxTtbcQSwvAe7EVeQsO5D/view?usp=sharing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "02-pentagram",
+      "number": "02",
+      "title": "Pentagram",
+      "versions": [
+        {
+          "id": "02-pentagram",
+          "role": "primary",
+          "aspects": [
+            {
+              "key": "16x9",
+              "label": "16:9",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/02-pentagram_16x9.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/02-pentagram_16x9.jpg",
+              "previewBytes": 17009961,
+              "width": 2880,
+              "height": 1620,
+              "bytes": 142375460,
+              "driveUrl": "https://drive.google.com/file/d/1TzbRLl_BLbRcYEQvYGzgFxF8ka0z-dEF/view?usp=sharing"
+            },
+            {
+              "key": "4x5",
+              "label": "4:5",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/02-pentagram_4x5.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/02-pentagram_4x5.jpg",
+              "previewBytes": 12242479,
+              "width": 1296,
+              "height": 1620,
+              "bytes": 73019867,
+              "driveUrl": "https://drive.google.com/file/d/1ZUIMKLu0plJVLJow1IaDe6oKYxNn3XU1/view?usp=sharing"
+            },
+            {
+              "key": "1x1",
+              "label": "1:1",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/02-pentagram_1x1.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/02-pentagram_1x1.jpg",
+              "previewBytes": 11123287,
+              "width": 1620,
+              "height": 1620,
+              "bytes": 88473263,
+              "driveUrl": "https://drive.google.com/file/d/1mrSVdWV9tu42ONPeEidINjYql8ksgmW_/view?usp=sharing"
+            },
+            {
+              "key": "9x16",
+              "label": "9:16",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/02-pentagram_9x16.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/02-pentagram_9x16.jpg",
+              "previewBytes": 10383431,
+              "width": 910,
+              "height": 1620,
+              "bytes": 55206382,
+              "driveUrl": "https://drive.google.com/file/d/1pRDWWC713gbmII5lk7FrNeY6B0N5Usg8/view?usp=sharing"
+            }
+          ]
+        }
+      ],
+      "feat": "Ft. GELLO 4031"
+    },
+    {
+      "id": "03-paradox",
+      "number": "03",
+      "title": "Paradox",
+      "versions": [
+        {
+          "id": "03-paradox",
+          "role": "primary",
+          "aspects": [
+            {
+              "key": "16x9",
+              "label": "16:9",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/03-paradox_16x9.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/03-paradox_16x9.jpg",
+              "previewBytes": 26385531,
+              "width": 2880,
+              "height": 1620,
+              "bytes": 1002632557,
+              "driveUrl": "https://drive.google.com/file/d/1T73SkskV1N20bYK5bLNegL8qLVKqO5Lv/view?usp=sharing"
+            },
+            {
+              "key": "4x5",
+              "label": "4:5",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/03-paradox_4x5.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/03-paradox_4x5.jpg",
+              "previewBytes": 24992185,
+              "width": 1296,
+              "height": 1620,
+              "bytes": 347756795,
+              "driveUrl": "https://drive.google.com/file/d/1vodmd8SxPb7EBs6RpOkNloO1e8N88Lhq/view?usp=sharing"
+            },
+            {
+              "key": "1x1",
+              "label": "1:1",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/03-paradox_1x1.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/03-paradox_1x1.jpg",
+              "previewBytes": 25154984,
+              "width": 1620,
+              "height": 1620,
+              "bytes": 471463448,
+              "driveUrl": "https://drive.google.com/file/d/1-CBVbEqlqFGR8advQX_vDJcv6hy9QWJQ/view?usp=sharing"
+            },
+            {
+              "key": "9x16",
+              "label": "9:16",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/03-paradox_9x16.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/03-paradox_9x16.jpg",
+              "previewBytes": 20184450,
+              "width": 910,
+              "height": 1620,
+              "bytes": 205168744,
+              "driveUrl": "https://drive.google.com/file/d/1C6WHYUWunM-bRCBovM7llMIWEUak5yKQ/view?usp=sharing"
+            }
+          ]
+        },
+        {
+          "id": "03-paradox-alt",
+          "role": "alt",
+          "aspects": [
+            {
+              "key": "16x9",
+              "label": "16:9",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/03-paradox-alt_16x9.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/03-paradox-alt_16x9.jpg",
+              "previewBytes": 13285309,
+              "width": 2880,
+              "height": 1620,
+              "bytes": 163696156,
+              "driveUrl": "https://drive.google.com/file/d/1Cxi-IlTOx2P0O2S9R9bM-cwIOACa15GO/view?usp=sharing"
+            },
+            {
+              "key": "4x5",
+              "label": "4:5",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/03-paradox-alt_4x5.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/03-paradox-alt_4x5.jpg",
+              "previewBytes": 12502737,
+              "width": 1296,
+              "height": 1620,
+              "bytes": 102290903,
+              "driveUrl": "https://drive.google.com/file/d/1VKu8aG0mB_rynYMwIDjS6Py3K8tx-OBX/view?usp=sharing"
+            },
+            {
+              "key": "1x1",
+              "label": "1:1",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/03-paradox-alt_1x1.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/03-paradox-alt_1x1.jpg",
+              "previewBytes": 12956795,
+              "width": 1620,
+              "height": 1620,
+              "bytes": 153996186,
+              "driveUrl": "https://drive.google.com/file/d/1Blqj-qBf6_VPWq-kuH8r1FjRBk3ZYN8Y/view?usp=sharing"
+            },
+            {
+              "key": "9x16",
+              "label": "9:16",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/03-paradox-alt_9x16.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/03-paradox-alt_9x16.jpg",
+              "previewBytes": 11178467,
+              "width": 910,
+              "height": 1620,
+              "bytes": 83523494,
+              "driveUrl": "https://drive.google.com/file/d/1Z8NV160ArSKKeyvG-SyaOr6u-ATq_XIQ/view?usp=sharing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "04-kifach",
+      "number": "04",
+      "title": "KIFACH",
+      "versions": [
+        {
+          "id": "04-kifach",
+          "role": "primary",
+          "aspects": [
+            {
+              "key": "16x9",
+              "label": "16:9",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/04-kifach_16x9.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/04-kifach_16x9.jpg",
+              "previewBytes": 21524221,
+              "width": 2880,
+              "height": 1620,
+              "bytes": 251168744,
+              "driveUrl": "https://drive.google.com/file/d/1oQC8kb9tSWdJB1nYJ6f3TUIOVSCm6DOL/view?usp=sharing"
+            },
+            {
+              "key": "4x5",
+              "label": "4:5",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/04-kifach_4x5.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/04-kifach_4x5.jpg",
+              "previewBytes": 25758155,
+              "width": 1296,
+              "height": 1620,
+              "bytes": 218305661,
+              "driveUrl": "https://drive.google.com/file/d/1_x4xQIPdtk5BwMKMsehOIqZEuf-Tv0B4/view?usp=sharing"
+            },
+            {
+              "key": "1x1",
+              "label": "1:1",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/04-kifach_1x1.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/04-kifach_1x1.jpg",
+              "previewBytes": 17089090,
+              "width": 1620,
+              "height": 1620,
+              "bytes": 198510604,
+              "driveUrl": "https://drive.google.com/file/d/18P-vDs74q9k_rOjClyNaMlOpc29VkpC1/view?usp=sharing"
+            },
+            {
+              "key": "9x16",
+              "label": "9:16",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/04-kifach_9x16.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/04-kifach_9x16.jpg",
+              "previewBytes": 22408896,
+              "width": 910,
+              "height": 1620,
+              "bytes": 155122786,
+              "driveUrl": "https://drive.google.com/file/d/1DFAYAXXq8IoedrzYsebGfg-pvmTM0cbx/view?usp=sharing"
+            }
+          ]
+        },
+        {
+          "id": "04-kifach-alt",
+          "role": "alt",
+          "aspects": [
+            {
+              "key": "16x9",
+              "label": "16:9",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/04-kifach-alt_16x9.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/04-kifach-alt_16x9.jpg",
+              "previewBytes": 28178051,
+              "width": 2880,
+              "height": 1620,
+              "bytes": 376256649,
+              "driveUrl": "https://drive.google.com/file/d/1ewsJLBMoR_Zxy03LKvZOrN8IADPjXmEP/view?usp=sharing"
+            },
+            {
+              "key": "4x5",
+              "label": "4:5",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/04-kifach-alt_4x5.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/04-kifach-alt_4x5.jpg",
+              "previewBytes": 25751180,
+              "width": 1296,
+              "height": 1620,
+              "bytes": 177189163,
+              "driveUrl": "https://drive.google.com/file/d/1xvT2uYRue99hjT_s0UQtXHKOe_aqqf_H/view?usp=sharing"
+            },
+            {
+              "key": "1x1",
+              "label": "1:1",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/04-kifach-alt_1x1.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/04-kifach-alt_1x1.jpg",
+              "previewBytes": 20008349,
+              "width": 1620,
+              "height": 1620,
+              "bytes": 197797817,
+              "driveUrl": "https://drive.google.com/file/d/1s6ZNT2JZ3lVLA4kvgWQmn-ogvmPSrnGT/view?usp=sharing"
+            },
+            {
+              "key": "9x16",
+              "label": "9:16",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/04-kifach-alt_9x16.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/04-kifach-alt_9x16.jpg",
+              "previewBytes": 21247675,
+              "width": 910,
+              "height": 1620,
+              "bytes": 148822583,
+              "driveUrl": "https://drive.google.com/file/d/1nwtpUE-ftzMBcAcasaEkF0sMwjr064gL/view?usp=sharing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "05-137.507",
+      "number": "05",
+      "title": "137.507",
+      "versions": [
+        {
+          "id": "05-137.507",
+          "role": "primary",
+          "aspects": [
+            {
+              "key": "16x9",
+              "label": "16:9",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/05-137.507_16x9.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/05-137.507_16x9.jpg",
+              "previewBytes": 29149263,
+              "width": 2880,
+              "height": 1620,
+              "bytes": 1603237783,
+              "driveUrl": "https://drive.google.com/file/d/1u2GVFtfY3MVyS_jLjcsSwlTWqS1fbALT/view?usp=sharing"
+            },
+            {
+              "key": "4x5",
+              "label": "4:5",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/05-137.507_4x5.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/05-137.507_4x5.jpg",
+              "previewBytes": 29147057,
+              "width": 1296,
+              "height": 1620,
+              "bytes": 647466104,
+              "driveUrl": "https://drive.google.com/file/d/15DTfxVUqhx_Tvphm__H1HPB_z84Czve8/view?usp=sharing"
+            },
+            {
+              "key": "1x1",
+              "label": "1:1",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/05-137.507_1x1.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/05-137.507_1x1.jpg",
+              "previewBytes": 29141473,
+              "width": 1620,
+              "height": 1620,
+              "bytes": 827706928,
+              "driveUrl": "https://drive.google.com/file/d/1prYkH2B0R4yieVXlDVS5KyAiIHBsR674/view?usp=sharing"
+            },
+            {
+              "key": "9x16",
+              "label": "9:16",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/05-137.507_9x16.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/05-137.507_9x16.jpg",
+              "previewBytes": 28058481,
+              "width": 910,
+              "height": 1620,
+              "bytes": 436719455,
+              "driveUrl": "https://drive.google.com/file/d/1QvFZNV0zyzHh2iAJzKdzSMAi7aOko5Vj/view?usp=sharing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "06-starry-night",
+      "number": "06",
+      "title": "Starry Night",
+      "versions": [
+        {
+          "id": "06-starry-night",
+          "role": "primary",
+          "aspects": [
+            {
+              "key": "16x9",
+              "label": "16:9",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/06-starry-night_16x9.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/06-starry-night_16x9.jpg",
+              "previewBytes": 10884431,
+              "width": 2880,
+              "height": 1620,
+              "bytes": 109355571,
+              "driveUrl": "https://drive.google.com/file/d/1g0AdMtmh4yyrFIzMgDe0SVYQ3J2UpzzT/view?usp=sharing"
+            },
+            {
+              "key": "4x5",
+              "label": "4:5",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/06-starry-night_4x5.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/06-starry-night_4x5.jpg",
+              "previewBytes": 9916652,
+              "width": 1296,
+              "height": 1620,
+              "bytes": 69212641,
+              "driveUrl": "https://drive.google.com/file/d/1pwueT-NLCDVtoc10Do9nz9u7tzurAu7l/view?usp=sharing"
+            },
+            {
+              "key": "1x1",
+              "label": "1:1",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/06-starry-night_1x1.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/06-starry-night_1x1.jpg",
+              "previewBytes": 8557697,
+              "width": 1620,
+              "height": 1620,
+              "bytes": 81398236,
+              "driveUrl": "https://drive.google.com/file/d/1lbxu99_tHZOwYLzNxP3jAsMQnrSkH04i/view?usp=sharing"
+            },
+            {
+              "key": "9x16",
+              "label": "9:16",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/06-starry-night_9x16.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/06-starry-night_9x16.jpg",
+              "previewBytes": 9296736,
+              "width": 910,
+              "height": 1620,
+              "bytes": 58420535,
+              "driveUrl": "https://drive.google.com/file/d/1ovdIq0k6hwC_bppRQ8VPUgoyvI-JQYcS/view?usp=sharing"
+            }
+          ]
+        },
+        {
+          "id": "06-starry-night-alt",
+          "role": "alt",
+          "aspects": [
+            {
+              "key": "16x9",
+              "label": "16:9",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/06-starry-night-alt_16x9.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/06-starry-night-alt_16x9.jpg",
+              "previewBytes": 24688219,
+              "width": 2880,
+              "height": 1620,
+              "bytes": 279507159,
+              "driveUrl": "https://drive.google.com/file/d/1oJGl0iyJHdDU8VS6OPqjoZLQTqnYlEQZ/view?usp=sharing"
+            },
+            {
+              "key": "4x5",
+              "label": "4:5",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/06-starry-night-alt_4x5.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/06-starry-night-alt_4x5.jpg",
+              "previewBytes": 24448466,
+              "width": 1296,
+              "height": 1620,
+              "bytes": 187429934,
+              "driveUrl": "https://drive.google.com/file/d/1WV8CY_VgR144M30Wj_JZf6uiTzsZhPJ5/view?usp=sharing"
+            },
+            {
+              "key": "1x1",
+              "label": "1:1",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/06-starry-night-alt_1x1.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/06-starry-night-alt_1x1.jpg",
+              "previewBytes": 20484065,
+              "width": 1620,
+              "height": 1620,
+              "bytes": 220175962,
+              "driveUrl": "https://drive.google.com/file/d/19Bs3j87K6CAesEtknUTV0ktlcORpxGmD/view?usp=sharing"
+            },
+            {
+              "key": "9x16",
+              "label": "9:16",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/06-starry-night-alt_9x16.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/06-starry-night-alt_9x16.jpg",
+              "previewBytes": 21140057,
+              "width": 910,
+              "height": 1620,
+              "bytes": 143349418,
+              "driveUrl": "https://drive.google.com/file/d/1YDt547Almv_OcCDWtanM5nRqSjpsrvxs/view?usp=sharing"
+            }
+          ]
+        }
+      ],
+      "feat": "Ft. Clemando"
+    }
+  ],
+  "driveFolderUrl": "https://drive.google.com/drive/folders/1qU1dxXgLSDnhOctd-oIyS1-jBc9PW2VQ"
+}

@@ -36,7 +36,7 @@
       "destination": "https://darrenangle.github.io/mechanistic-interpretability-anthology/:path*"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]

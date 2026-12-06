@@ -1,0 +1,582 @@
+.vira-root {
+  --v-bg: #070705;
+  --v-surface: #11110e;
+  --v-border: #24231f;
+  --v-border-strong: #3a3832;
+  --v-ink: #efe7df;
+  --v-muted: #8a847b;
+  --v-red: #d4241a;
+  --v-mono: "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --v-sans: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+
+  min-height: 100vh;
+  width: 100%;
+  background: var(--v-bg);
+  color: var(--v-ink);
+  font-family: var(--v-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.vira-root *,
+.vira-root *::before,
+.vira-root *::after {
+  box-sizing: border-box;
+}
+
+.vira-root a {
+  text-decoration: none;
+}
+
+/* Lock screen */
+.vira-gate {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+}
+
+.vira-gate-card {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.vira-gate-mark {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.vira-gate-title {
+  margin: 0;
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  color: var(--v-ink);
+}
+
+.vira-gate-sub {
+  font-family: var(--v-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--v-muted);
+}
+
+.vira-gate-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.vira-input {
+  width: 100%;
+  background: var(--v-surface);
+  border: 1px solid var(--v-border);
+  color: var(--v-ink);
+  font-family: var(--v-mono);
+  font-size: 0.95rem;
+  padding: 0.85rem 1rem;
+  outline: none;
+  border-radius: 0;
+  transition: border-color 0.15s ease;
+}
+
+.vira-input:focus {
+  border-color: var(--v-ink);
+}
+
+.vira-input::placeholder {
+  color: var(--v-muted);
+}
+
+.vira-submit {
+  width: 100%;
+  background: var(--v-ink);
+  color: var(--v-bg);
+  border: 1px solid var(--v-ink);
+  font-family: var(--v-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 0.85rem 1rem;
+  cursor: pointer;
+  border-radius: 0;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.vira-submit:hover:not(:disabled) {
+  background: var(--v-red);
+  border-color: var(--v-red);
+  color: var(--v-ink);
+}
+
+.vira-submit:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.vira-error {
+  margin: 0;
+  font-family: var(--v-mono);
+  font-size: 0.78rem;
+  color: var(--v-red);
+}
+
+/* Header */
+.vira-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(7, 7, 5, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--v-border);
+}
+
+.vira-header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0.95rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.vira-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.vira-brand-main {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--v-ink);
+}
+
+.vira-brand-ep {
+  font-family: var(--v-mono);
+  font-size: 0.82rem;
+  color: var(--v-red);
+  letter-spacing: 0.12em;
+}
+
+.vira-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.vira-ghost-btn {
+  background: transparent;
+  border: 1px solid var(--v-border);
+  color: var(--v-muted);
+  font-family: var(--v-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.45rem 0.75rem;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 0;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.vira-ghost-btn:hover {
+  color: var(--v-ink);
+  border-color: var(--v-border-strong);
+}
+
+/* Quick track jump strip */
+.vira-track-nav {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0.75rem 1.5rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.vira-track-jump {
+  background: transparent;
+  border: 1px solid var(--v-border);
+  color: var(--v-muted);
+  font-family: var(--v-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  padding: 0.35rem 0.65rem;
+  text-decoration: none;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.vira-track-jump:hover {
+  color: var(--v-ink);
+  border-color: var(--v-ink);
+}
+
+/* Main stack */
+.vira-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4.5rem;
+}
+
+.vira-track {
+  scroll-margin-top: 4.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-bottom: 3rem;
+  border-bottom: 1px solid var(--v-border);
+}
+
+.vira-track:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.vira-track-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.vira-track-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.vira-track-num {
+  font-family: var(--v-mono);
+  font-size: 0.85rem;
+  color: var(--v-red);
+  letter-spacing: 0.08em;
+}
+
+.vira-track-title {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--v-ink);
+  line-height: 1.1;
+}
+
+.vira-track-feat {
+  font-family: var(--v-mono);
+  font-size: 0.76rem;
+  color: var(--v-muted);
+}
+
+.vira-alt-badge {
+  font-family: var(--v-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.48rem;
+  border: 1px solid var(--v-red);
+  color: var(--v-red);
+}
+
+.vira-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.vira-seg {
+  display: inline-flex;
+  border: 1px solid var(--v-border);
+}
+
+.vira-seg-btn {
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--v-border);
+  color: var(--v-muted);
+  font-family: var(--v-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.45rem 0.75rem;
+  cursor: pointer;
+  border-radius: 0;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.vira-seg-btn:last-child {
+  border-right: none;
+}
+
+.vira-seg-btn:hover {
+  color: var(--v-ink);
+}
+
+.vira-seg-btn.is-active {
+  background: var(--v-ink);
+  color: var(--v-bg);
+}
+
+.vira-seg-btn.is-alt.is-active {
+  background: var(--v-red);
+  color: var(--v-ink);
+}
+
+/* Video Stage */
+.vira-stage {
+  width: 100%;
+  background: #000000;
+  border: 1px solid var(--v-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.vira-video {
+  display: block;
+  width: 100%;
+  max-height: 76vh;
+  background: #000000;
+  object-fit: contain;
+}
+
+.vira-stage[data-aspect="16x9"] .vira-video {
+  aspect-ratio: 16 / 9;
+}
+
+.vira-stage[data-aspect="4x5"] .vira-video {
+  width: auto;
+  max-width: 100%;
+  height: min(74vh, 720px);
+  aspect-ratio: 4 / 5;
+}
+
+.vira-stage[data-aspect="1x1"] .vira-video {
+  width: auto;
+  max-width: 100%;
+  height: min(72vh, 680px);
+  aspect-ratio: 1 / 1;
+}
+
+.vira-stage[data-aspect="9x16"] .vira-video {
+  width: auto;
+  max-width: 100%;
+  height: min(76vh, 760px);
+  aspect-ratio: 9 / 16;
+}
+
+.vira-stage-empty {
+  padding: 4rem 1.5rem;
+  font-family: var(--v-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--v-muted);
+}
+
+/* Visual Ratio Previews & Downloads Row */
+.vira-ratios {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.vira-ratio-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--v-surface);
+  border: 1px solid var(--v-border);
+  transition: border-color 0.15s ease;
+}
+
+.vira-ratio-card:hover {
+  border-color: var(--v-border-strong);
+}
+
+.vira-ratio-card.is-selected {
+  border-color: var(--v-red);
+}
+
+.vira-thumb-btn {
+  width: 100%;
+  padding: 0.55rem 0.55rem 0.5rem;
+  margin: 0;
+  border: none;
+  border-bottom: 1px solid var(--v-border);
+  background: #040403;
+  cursor: pointer;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  transition: background-color 0.15s ease;
+}
+
+.vira-thumb-btn:hover {
+  background: #0c0c0a;
+}
+
+.vira-thumb-frame {
+  width: 100%;
+  height: 118px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.vira-thumb-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.vira-thumb-fallback {
+  font-family: var(--v-mono);
+  font-size: 0.78rem;
+  color: var(--v-muted);
+}
+
+.vira-ratio-label {
+  font-family: var(--v-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--v-ink);
+}
+
+.vira-ratio-card.is-selected .vira-ratio-label {
+  color: var(--v-red);
+}
+
+.vira-dl-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.vira-dl-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.55rem 0.7rem;
+  border-top: 1px solid var(--v-border);
+  color: var(--v-muted);
+  text-decoration: none;
+  font-family: var(--v-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.vira-dl-row:first-child {
+  border-top: none;
+}
+
+a.vira-dl-row:hover {
+  background: #1a1815;
+  color: var(--v-ink);
+}
+
+.vira-dl-row.is-full {
+  background: #141310;
+  color: var(--v-ink);
+  font-weight: 600;
+}
+
+a.vira-dl-row.is-full:hover {
+  background: var(--v-red);
+  color: var(--v-ink);
+}
+
+a.vira-dl-row.is-full:hover .vira-dl-sub,
+a.vira-dl-row.is-full:hover .vira-dl-arrow {
+  color: var(--v-ink);
+}
+
+.vira-dl-row.is-pending {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.vira-dl-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+}
+
+.vira-dl-kind {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.vira-dl-sub {
+  color: var(--v-muted);
+  font-size: 0.62rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.vira-dl-arrow {
+  font-size: 0.85rem;
+  color: var(--v-red);
+  flex-shrink: 0;
+}
+
+@media (max-width: 760px) {
+  .vira-header-inner,
+  .vira-track-nav,
+  .vira-main {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .vira-main {
+    gap: 3.25rem;
+  }
+
+  .vira-track-title {
+    font-size: 1.2rem;
+  }
+
+  .vira-ratios {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vira-thumb-frame {
+    height: 96px;
+  }
+
+  .vira-stage[data-aspect="4x5"] .vira-video,
+  .vira-stage[data-aspect="1x1"] .vira-video,
+  .vira-stage[data-aspect="9x16"] .vira-video {
+    width: 100%;
+    height: auto;
+    max-height: 76vh;
+  }
+}
