@@ -12,7 +12,8 @@ function formatBytes(bytes: number): string {
 
 function buildPreviewDownloadName(track: ViraTrack, version: ViraVersion, asp: ViraAspect): string {
   const cleanTitle = track.title.replace(/[^a-zA-Z0-9.]+/g, "_").replace(/^_|_$/g, "");
-  const alt = version.role === "alt" ? "_Alt" : "";
+  const m = version.id.match(/-alt-(\d+)$/);
+  const alt = m ? `_Alt_${m[1]}` : version.role === "alt" ? "_Alt" : "";
   return `${track.number}_${cleanTitle}${alt}_${asp.key}_preview.mp4`;
 }
 
@@ -39,7 +40,7 @@ const VideoCard: React.FC<VideoCardProps> = ({
 
   return (
     <section
-      id={isFirstForTrack ? `track-${track.number}` : `track-${track.number}-alt`}
+      id={isFirstForTrack ? `track-${track.number}` : `track-${version.id}`}
       className={`vira-track ${isAlt ? "vira-track-alt" : ""}`}
     >
       <div className="vira-track-top">

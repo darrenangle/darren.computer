@@ -279,6 +279,56 @@
           ]
         },
         {
+          "id": "04-kifach-alt-2",
+          "role": "alt",
+          "aspects": [
+            {
+              "key": "16x9",
+              "label": "16:9",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/04-kifach-alt-2_16x9.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/04-kifach-alt-2_16x9.jpg",
+              "previewBytes": 21485191,
+              "width": 2880,
+              "height": 1620,
+              "bytes": 247834969,
+              "driveUrl": "https://drive.google.com/file/d/1f5GuqPn0VSGdY9kfYV3bX1yeLy1OrJ1e/view?usp=sharing"
+            },
+            {
+              "key": "4x5",
+              "label": "4:5",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/04-kifach-alt-2_4x5.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/04-kifach-alt-2_4x5.jpg",
+              "previewBytes": 24205457,
+              "width": 1296,
+              "height": 1620,
+              "bytes": 213958470,
+              "driveUrl": "https://drive.google.com/file/d/1RPzgrF0eGH19vd8fNNU6WaMY1yHbh9Vy/view?usp=sharing"
+            },
+            {
+              "key": "1x1",
+              "label": "1:1",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/04-kifach-alt-2_1x1.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/04-kifach-alt-2_1x1.jpg",
+              "previewBytes": 16829970,
+              "width": 1620,
+              "height": 1620,
+              "bytes": 194959948,
+              "driveUrl": "https://drive.google.com/file/d/1GKzBigy7Sjfx5A38dw68lQ1oi6RK54po/view?usp=sharing"
+            },
+            {
+              "key": "9x16",
+              "label": "9:16",
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/04-kifach-alt-2_9x16.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/04-kifach-alt-2_9x16.jpg",
+              "previewBytes": 20562299,
+              "width": 910,
+              "height": 1620,
+              "bytes": 152008949,
+              "driveUrl": "https://drive.google.com/file/d/11ON34l5YtTgwuUKXISDBiS4FRvww0gzF/view?usp=sharing"
+            }
+          ]
+        },
+        {
           "id": "04-kifach-alt",
           "role": "alt",
           "aspects": [
