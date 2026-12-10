@@ -1,5 +1,5 @@
 {
-  "project": "ViraCocha \u2014 1.618",
+  "project": "ViraCocha — 1.618",
   "tracks": [
     {
       "id": "01-davinci",
@@ -13,9 +13,9 @@
             {
               "key": "16x9",
               "label": "16:9",
-              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/01-davinci_16x9.mp4",
-              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/01-davinci_16x9.jpg",
-              "previewBytes": 20393985,
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/01-davinci-lyrics_16x9.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/01-davinci-lyrics_16x9.jpg",
+              "previewBytes": 76915568,
               "width": 2880,
               "height": 1620,
               "bytes": 218138233,
@@ -24,9 +24,9 @@
             {
               "key": "4x5",
               "label": "4:5",
-              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/01-davinci_4x5.mp4",
-              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/01-davinci_4x5.jpg",
-              "previewBytes": 16307230,
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/01-davinci-lyrics_4x5.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/01-davinci-lyrics_4x5.jpg",
+              "previewBytes": 60991501,
               "width": 1296,
               "height": 1620,
               "bytes": 136316050,
@@ -35,9 +35,9 @@
             {
               "key": "1x1",
               "label": "1:1",
-              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/01-davinci_1x1.mp4",
-              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/01-davinci_1x1.jpg",
-              "previewBytes": 14249371,
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/01-davinci-lyrics_1x1.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/01-davinci-lyrics_1x1.jpg",
+              "previewBytes": 52610837,
               "width": 1620,
               "height": 1620,
               "bytes": 176266098,
@@ -46,9 +46,9 @@
             {
               "key": "9x16",
               "label": "9:16",
-              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/01-davinci_9x16.mp4",
-              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/01-davinci_9x16.jpg",
-              "previewBytes": 13740910,
+              "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/01-davinci-lyrics_9x16.mp4",
+              "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/01-davinci-lyrics_9x16.jpg",
+              "previewBytes": 50879780,
               "width": 910,
               "height": 1620,
               "bytes": 104244223,
