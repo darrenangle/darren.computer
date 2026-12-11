@@ -10,11 +10,16 @@ export interface ViraAspect {
   height: number;
   bytes: number;
   driveUrl: string;
+  audioFormat?: "wav" | "none";
+  youtubeDriveUrl?: string;
+  youtubeBytes?: number;
+  youtubeLabel?: string;
 }
 
 export interface ViraVersion {
   id: string;
   role: "primary" | "alt";
+  hasFullWav?: boolean;
   aspects: ViraAspect[];
 }
 

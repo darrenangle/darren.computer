@@ -517,6 +517,17 @@ a.vira-dl-row.is-full:hover .vira-dl-arrow {
   color: var(--v-ink);
 }
 
+.vira-dl-row.is-youtube {
+  background: #100f0d;
+  color: var(--v-ink);
+  font-weight: 500;
+}
+
+a.vira-dl-row.is-youtube:hover {
+  background: #1f1d19;
+  color: var(--v-ink);
+}
+
 .vira-dl-row.is-pending {
   opacity: 0.55;
   cursor: default;

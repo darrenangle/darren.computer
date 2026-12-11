@@ -75,6 +75,7 @@ const VideoCard: React.FC<VideoCardProps> = ({
         {version.aspects.map((asp) => {
           const isSelected = asp.key === activeAspect.key;
           const compSize = formatBytes(asp.previewBytes || 0);
+          const ytSize = formatBytes(asp.youtubeBytes || 0);
           const fullSize = formatBytes(asp.bytes || 0);
           return (
             <div
@@ -104,35 +105,62 @@ const VideoCard: React.FC<VideoCardProps> = ({
               </button>
 
               <div className="vira-dl-list">
-                {asp.driveUrl ? (
+                {(() => {
+                  const isWavMaster = asp.audioFormat === "wav" || Boolean(version.hasFullWav);
+                  const kindLabel = isWavMaster ? "Full Master" : "Full Loop";
+                  const audioLabel = isWavMaster ? "WAV audio" : "No audio";
+                  const fullTitle = isWavMaster
+                    ? `Download full master (uncompressed 24-bit WAV) — ${track.number} ${track.title}${versionTag} ${asp.label}`
+                    : `Download full loop (no audio) — ${track.number} ${track.title}${versionTag} ${asp.label}`;
+                  return asp.driveUrl ? (
+                    <a
+                      href={asp.driveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="vira-dl-row is-full"
+                      title={fullTitle}
+                    >
+                      <span className="vira-dl-text">
+                        <span className="vira-dl-kind">{kindLabel}</span>
+                        <span className="vira-dl-sub">
+                          {audioLabel}{fullSize ? ` · ${fullSize}` : ""}
+                        </span>
+                      </span>
+                      <span className="vira-dl-arrow" aria-hidden="true">↓</span>
+                    </a>
+                  ) : (
+                    <div
+                      className="vira-dl-row is-full is-pending"
+                      title="Full asset Drive link uploading"
+                    >
+                      <span className="vira-dl-text">
+                        <span className="vira-dl-kind">{kindLabel}</span>
+                        <span className="vira-dl-sub">
+                          {audioLabel}{fullSize ? ` · ${fullSize}` : ""}
+                        </span>
+                      </span>
+                      <span className="vira-dl-arrow" aria-hidden="true">↓</span>
+                    </div>
+                  );
+                })()}
+
+                {asp.youtubeDriveUrl && (
                   <a
-                    href={asp.driveUrl}
+                    href={asp.youtubeDriveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="vira-dl-row is-full"
-                    title={`Download full loop (no audio) — ${track.number} ${track.title}${versionTag} ${asp.label}`}
+                    className="vira-dl-row is-youtube"
+                    title={`Download YouTube HD (${asp.youtubeLabel || "HD"}, uncompressed 24-bit WAV .mov) — ${track.number} ${track.title}${versionTag} ${asp.label}`}
                   >
                     <span className="vira-dl-text">
-                      <span className="vira-dl-kind">Full Loop</span>
+                      <span className="vira-dl-kind">YouTube HD</span>
                       <span className="vira-dl-sub">
-                        No audio{fullSize ? ` · ${fullSize}` : ""}
+                        {asp.youtubeLabel ? `${asp.youtubeLabel} WAV` : "HD WAV"}
+                        {ytSize ? ` · ${ytSize}` : ""}
                       </span>
                     </span>
                     <span className="vira-dl-arrow" aria-hidden="true">↓</span>
                   </a>
-                ) : (
-                  <div
-                    className="vira-dl-row is-full is-pending"
-                    title="Full loop Drive link uploading"
-                  >
-                    <span className="vira-dl-text">
-                      <span className="vira-dl-kind">Full Loop</span>
-                      <span className="vira-dl-sub">
-                        No audio{fullSize ? ` · ${fullSize}` : ""}
-                      </span>
-                    </span>
-                    <span className="vira-dl-arrow" aria-hidden="true">↓</span>
-                  </div>
                 )}
 
                 {asp.previewUrl && (
@@ -142,12 +170,12 @@ const VideoCard: React.FC<VideoCardProps> = ({
                     target={asp.previewUrl.startsWith("http") ? "_blank" : undefined}
                     rel={asp.previewUrl.startsWith("http") ? "noopener noreferrer" : undefined}
                     className="vira-dl-row is-web"
-                    title={`Download preview clip (with audio) — ${track.number} ${track.title}${versionTag} ${asp.label}`}
+                    title={`Download web preview (AAC) — ${track.number} ${track.title}${versionTag} ${asp.label}`}
                   >
                     <span className="vira-dl-text">
                       <span className="vira-dl-kind">Preview</span>
                       <span className="vira-dl-sub">
-                        With audio{compSize ? ` · ${compSize}` : ""}
+                        Web MP4{compSize ? ` · ${compSize}` : ""}
                       </span>
                     </span>
                     <span className="vira-dl-arrow" aria-hidden="true">↓</span>
