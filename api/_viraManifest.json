@@ -164,7 +164,7 @@
               "label": "16:9",
               "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/03-paradox-lyrics_16x9.mp4",
               "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/03-paradox-lyrics_16x9.jpg",
-              "previewBytes": 76840191,
+              "previewBytes": 76831942,
               "width": 2880,
               "height": 1620,
               "bytes": 2023809334,
@@ -179,7 +179,7 @@
               "label": "4:5",
               "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/03-paradox-lyrics_4x5.mp4",
               "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/03-paradox-lyrics_4x5.jpg",
-              "previewBytes": 76802270,
+              "previewBytes": 76836493,
               "width": 1296,
               "height": 1620,
               "bytes": 741122661,
@@ -194,7 +194,7 @@
               "label": "1:1",
               "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/03-paradox-lyrics_1x1.mp4",
               "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/03-paradox-lyrics_1x1.jpg",
-              "previewBytes": 76475129,
+              "previewBytes": 76492708,
               "width": 1620,
               "height": 1620,
               "bytes": 982271635,
@@ -209,7 +209,7 @@
               "label": "9:16",
               "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/03-paradox-lyrics_9x16.mp4",
               "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/03-paradox-lyrics_9x16.jpg",
-              "previewBytes": 63886865,
+              "previewBytes": 63892064,
               "width": 910,
               "height": 1620,
               "bytes": 457320167,
@@ -323,7 +323,10 @@
               "height": 1620,
               "bytes": 459114699,
               "driveUrl": "https://drive.google.com/file/d/1uSRx4hOmLBLNnj6ISEmRiLiHmB_c7koD/view?usp=sharing",
-              "audioFormat": "wav"
+              "audioFormat": "wav",
+              "youtubeDriveUrl": "https://drive.google.com/file/d/1zu9YAp72-bQLK-ByYcrkCKRizRg3ERnW/view?usp=sharing",
+              "youtubeBytes": 205073475,
+              "youtubeLabel": "1080p"
             },
             {
               "key": "9x16",
@@ -335,7 +338,10 @@
               "height": 1620,
               "bytes": 370795561,
               "driveUrl": "https://drive.google.com/file/d/1PHbJb0tO_yOJ-3N60IxsdLuygW2gmycO/view?usp=sharing",
-              "audioFormat": "wav"
+              "audioFormat": "wav",
+              "youtubeDriveUrl": "https://drive.google.com/file/d/1WCv2h18-igRtgWIhQwch2sgECPI3XWhZ/view?usp=sharing",
+              "youtubeBytes": 215211731,
+              "youtubeLabel": "HD"
             }
           ],
           "hasFullWav": true
@@ -354,7 +360,10 @@
               "height": 1620,
               "bytes": 557203447,
               "driveUrl": "https://drive.google.com/file/d/1EXlxVOa6PdfemJdTfN5LQ82eguVy4q7g/view?usp=sharing",
-              "audioFormat": "wav"
+              "audioFormat": "wav",
+              "youtubeDriveUrl": "https://drive.google.com/file/d/1qBaXcwCodopMFQ95KyzEhmn0sNlmdCLJ/view?usp=sharing",
+              "youtubeBytes": 320260026,
+              "youtubeLabel": "1440p"
             },
             {
               "key": "4x5",
@@ -366,7 +375,10 @@
               "height": 1620,
               "bytes": 490510489,
               "driveUrl": "https://drive.google.com/file/d/1Oe1BNR-2PZ0icj4TJTE11tfUQqagtVCw/view?usp=sharing",
-              "audioFormat": "wav"
+              "audioFormat": "wav",
+              "youtubeDriveUrl": "https://drive.google.com/file/d/1tjby8w5p3CO59OtwcQlFFXfW93QKEo16/view?usp=sharing",
+              "youtubeBytes": 215172365,
+              "youtubeLabel": "1080p"
             },
             {
               "key": "1x1",
@@ -378,7 +390,10 @@
               "height": 1620,
               "bytes": 450276578,
               "driveUrl": "https://drive.google.com/file/d/1QLg5fwojRlWNkz-0HOkMPBv8Pf7KtFXJ/view?usp=sharing",
-              "audioFormat": "wav"
+              "audioFormat": "wav",
+              "youtubeDriveUrl": "https://drive.google.com/file/d/1-PY4Bo5WjBV6MX_2wuq6vX97vNTHP5Hm/view?usp=sharing",
+              "youtubeBytes": 200983258,
+              "youtubeLabel": "1080p"
             },
             {
               "key": "9x16",
@@ -390,7 +405,10 @@
               "height": 1620,
               "bytes": 363772709,
               "driveUrl": "https://drive.google.com/file/d/1VcIqV4P_T0g9gubjg8BNh44lDB-cE9BP/view?usp=sharing",
-              "audioFormat": "wav"
+              "audioFormat": "wav",
+              "youtubeDriveUrl": "https://drive.google.com/file/d/1vwEQEA1xPF-TeENxGZ6n1wCeBfVM38tB/view?usp=sharing",
+              "youtubeBytes": 215205975,
+              "youtubeLabel": "HD"
             }
           ],
           "hasFullWav": true
@@ -461,46 +479,51 @@
               "label": "16:9",
               "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/05-137.507-lyrics_16x9.mp4",
               "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/05-137.507-lyrics_16x9.jpg",
-              "previewBytes": 79771404,
+              "previewBytes": 79770121,
               "width": 2880,
               "height": 1620,
-              "bytes": 1603237783,
-              "driveUrl": "https://drive.google.com/file/d/1u2GVFtfY3MVyS_jLjcsSwlTWqS1fbALT/view?usp=sharing"
+              "bytes": 3179564549,
+              "driveUrl": "https://drive.google.com/file/d/1bJAX748XCMqkNz7cDaira_MrmSwrqGhE/view?usp=sharing",
+              "audioFormat": "wav"
             },
             {
               "key": "4x5",
               "label": "4:5",
               "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/05-137.507-lyrics_4x5.mp4",
               "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/05-137.507-lyrics_4x5.jpg",
-              "previewBytes": 79751678,
+              "previewBytes": 79748010,
               "width": 1296,
               "height": 1620,
-              "bytes": 647466104,
-              "driveUrl": "https://drive.google.com/file/d/15DTfxVUqhx_Tvphm__H1HPB_z84Czve8/view?usp=sharing"
+              "bytes": 1299041884,
+              "driveUrl": "https://drive.google.com/file/d/1PaR_aSv8b7_eO8NrTC8tjTT7Dzayy9Mk/view?usp=sharing",
+              "audioFormat": "wav"
             },
             {
               "key": "1x1",
               "label": "1:1",
               "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/05-137.507-lyrics_1x1.mp4",
               "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/05-137.507-lyrics_1x1.jpg",
-              "previewBytes": 79746551,
+              "previewBytes": 79749295,
               "width": 1620,
               "height": 1620,
-              "bytes": 827706928,
-              "driveUrl": "https://drive.google.com/file/d/1prYkH2B0R4yieVXlDVS5KyAiIHBsR674/view?usp=sharing"
+              "bytes": 1650875249,
+              "driveUrl": "https://drive.google.com/file/d/1fwKwz7D-ghoyPzNNppYQ-YvaqeLUhUkw/view?usp=sharing",
+              "audioFormat": "wav"
             },
             {
               "key": "9x16",
               "label": "9:16",
               "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/05-137.507-lyrics_9x16.mp4",
               "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/05-137.507-lyrics_9x16.jpg",
-              "previewBytes": 79634327,
+              "previewBytes": 79631625,
               "width": 910,
               "height": 1620,
-              "bytes": 436719455,
-              "driveUrl": "https://drive.google.com/file/d/1QvFZNV0zyzHh2iAJzKdzSMAi7aOko5Vj/view?usp=sharing"
+              "bytes": 891727064,
+              "driveUrl": "https://drive.google.com/file/d/1lI_B4Y2reRc9cSQ_YrdXfhn1oZB7qwPq/view?usp=sharing",
+              "audioFormat": "wav"
             }
-          ]
+          ],
+          "hasFullWav": true
         }
       ]
     },
@@ -518,46 +541,51 @@
               "label": "16:9",
               "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/06-starry-night-lyrics_16x9.mp4",
               "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/06-starry-night-lyrics_16x9.jpg",
-              "previewBytes": 41356693,
+              "previewBytes": 41609740,
               "width": 2880,
               "height": 1620,
-              "bytes": 109355571,
-              "driveUrl": "https://drive.google.com/file/d/1g0AdMtmh4yyrFIzMgDe0SVYQ3J2UpzzT/view?usp=sharing"
+              "bytes": 325985365,
+              "driveUrl": "https://drive.google.com/file/d/1I6Vpca5LUDXY9cueUcJJmzlW_yBKAJck/view?usp=sharing",
+              "audioFormat": "wav"
             },
             {
               "key": "4x5",
               "label": "4:5",
               "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/06-starry-night-lyrics_4x5.mp4",
               "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/06-starry-night-lyrics_4x5.jpg",
-              "previewBytes": 36866677,
+              "previewBytes": 37190385,
               "width": 1296,
               "height": 1620,
-              "bytes": 69212641,
-              "driveUrl": "https://drive.google.com/file/d/1pwueT-NLCDVtoc10Do9nz9u7tzurAu7l/view?usp=sharing"
+              "bytes": 223062448,
+              "driveUrl": "https://drive.google.com/file/d/1_948QZUtE8t_8bFHjF5d0Ou7t2yXamWt/view?usp=sharing",
+              "audioFormat": "wav"
             },
             {
               "key": "1x1",
               "label": "1:1",
               "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/06-starry-night-lyrics_1x1.mp4",
               "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/06-starry-night-lyrics_1x1.jpg",
-              "previewBytes": 32307724,
+              "previewBytes": 32530048,
               "width": 1620,
               "height": 1620,
-              "bytes": 81398236,
-              "driveUrl": "https://drive.google.com/file/d/1lbxu99_tHZOwYLzNxP3jAsMQnrSkH04i/view?usp=sharing"
+              "bytes": 258207524,
+              "driveUrl": "https://drive.google.com/file/d/10oJRCt3gF7YhX2pGMFLuSKSq6_mhhMH2/view?usp=sharing",
+              "audioFormat": "wav"
             },
             {
               "key": "9x16",
               "label": "9:16",
               "previewUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/06-starry-night-lyrics_9x16.mp4",
               "posterUrl": "https://github.com/darrenangle/darren.computer/releases/download/vira-media-v1/06-starry-night-lyrics_9x16.jpg",
-              "previewBytes": 34692819,
+              "previewBytes": 34940476,
               "width": 910,
               "height": 1620,
-              "bytes": 58420535,
-              "driveUrl": "https://drive.google.com/file/d/1ovdIq0k6hwC_bppRQ8VPUgoyvI-JQYcS/view?usp=sharing"
+              "bytes": 203277558,
+              "driveUrl": "https://drive.google.com/file/d/1q0DKmLn6JE84FTbYYwo3ttFlr0SFhBGy/view?usp=sharing",
+              "audioFormat": "wav"
             }
-          ]
+          ],
+          "hasFullWav": true
         },
         {
           "id": "06-starry-night-alt",
