@@ -167,11 +167,11 @@
               "previewBytes": 76831942,
               "width": 2880,
               "height": 1620,
-              "bytes": 2023809334,
+              "bytes": 2023791018,
               "driveUrl": "https://drive.google.com/file/d/1JqN49yY16P0I3ZNEcOT3jdXexyij1r-k/view?usp=sharing",
               "audioFormat": "wav",
               "youtubeDriveUrl": "https://drive.google.com/file/d/1GLLmlFqTGBseBJK3njReIzw0T2uOqBia/view?usp=sharing",
-              "youtubeBytes": 504085192,
+              "youtubeBytes": 504193494,
               "youtubeLabel": "1440p"
             },
             {
@@ -182,11 +182,11 @@
               "previewBytes": 76836493,
               "width": 1296,
               "height": 1620,
-              "bytes": 741122661,
+              "bytes": 741102545,
               "driveUrl": "https://drive.google.com/file/d/1dsSwYkaTaaJNqmZ3AHXxSESNUVvLXc26/view?usp=sharing",
               "audioFormat": "wav",
               "youtubeDriveUrl": "https://drive.google.com/file/d/1xbPDQIL7matjN6DV9RNVJn0AidZuOFyv/view?usp=sharing",
-              "youtubeBytes": 299539515,
+              "youtubeBytes": 299888597,
               "youtubeLabel": "1080p"
             },
             {
@@ -197,11 +197,11 @@
               "previewBytes": 76492708,
               "width": 1620,
               "height": 1620,
-              "bytes": 982271635,
+              "bytes": 982227406,
               "driveUrl": "https://drive.google.com/file/d/1XODwG0lVz6xPIA6EuqLft1F4kc3cKI0m/view?usp=sharing",
               "audioFormat": "wav",
               "youtubeDriveUrl": "https://drive.google.com/file/d/1ZF24uEzFsbkLipeyoUmMfR4haE50l2zI/view?usp=sharing",
-              "youtubeBytes": 293098243,
+              "youtubeBytes": 293536648,
               "youtubeLabel": "1080p"
             },
             {
@@ -212,11 +212,11 @@
               "previewBytes": 63892064,
               "width": 910,
               "height": 1620,
-              "bytes": 457320167,
+              "bytes": 457291809,
               "driveUrl": "https://drive.google.com/file/d/1aaVHIFJMmNE8N0puJb_U8qjC5U44lVBv/view?usp=sharing",
               "audioFormat": "wav",
               "youtubeDriveUrl": "https://drive.google.com/file/d/18WCXWbnI1XToCcfIKHxOuVwbVexg7GiK/view?usp=sharing",
-              "youtubeBytes": 277148384,
+              "youtubeBytes": 277430257,
               "youtubeLabel": "HD"
             }
           ],
@@ -484,7 +484,10 @@
               "height": 1620,
               "bytes": 3179564549,
               "driveUrl": "https://drive.google.com/file/d/1bJAX748XCMqkNz7cDaira_MrmSwrqGhE/view?usp=sharing",
-              "audioFormat": "wav"
+              "audioFormat": "wav",
+              "youtubeDriveUrl": "https://drive.google.com/file/d/1Ee4nb7TTS8HDniAcVPgnUh04_pipabSa/view?usp=sharing",
+              "youtubeBytes": 522823960,
+              "youtubeLabel": "1440p"
             },
             {
               "key": "4x5",
@@ -496,7 +499,10 @@
               "height": 1620,
               "bytes": 1299041884,
               "driveUrl": "https://drive.google.com/file/d/1PaR_aSv8b7_eO8NrTC8tjTT7Dzayy9Mk/view?usp=sharing",
-              "audioFormat": "wav"
+              "audioFormat": "wav",
+              "youtubeDriveUrl": "https://drive.google.com/file/d/1l1ntFxWpuYtnN8bGEh200LPE7DxHzzga/view?usp=sharing",
+              "youtubeBytes": 324045220,
+              "youtubeLabel": "1080p"
             },
             {
               "key": "1x1",
@@ -508,7 +514,10 @@
               "height": 1620,
               "bytes": 1650875249,
               "driveUrl": "https://drive.google.com/file/d/1fwKwz7D-ghoyPzNNppYQ-YvaqeLUhUkw/view?usp=sharing",
-              "audioFormat": "wav"
+              "audioFormat": "wav",
+              "youtubeDriveUrl": "https://drive.google.com/file/d/1qGAn8ZQSrMcEu0LF3feKFEwGWkOZMzwM/view?usp=sharing",
+              "youtubeBytes": 324008793,
+              "youtubeLabel": "1080p"
             },
             {
               "key": "9x16",
@@ -520,7 +529,10 @@
               "height": 1620,
               "bytes": 891727064,
               "driveUrl": "https://drive.google.com/file/d/1lI_B4Y2reRc9cSQ_YrdXfhn1oZB7qwPq/view?usp=sharing",
-              "audioFormat": "wav"
+              "audioFormat": "wav",
+              "youtubeDriveUrl": "https://drive.google.com/file/d/1HXMy7saYEo5puWP6GaFOVMXT2Rk7FLvK/view?usp=sharing",
+              "youtubeBytes": 324089032,
+              "youtubeLabel": "HD"
             }
           ],
           "hasFullWav": true
@@ -546,7 +558,10 @@
               "height": 1620,
               "bytes": 325985365,
               "driveUrl": "https://drive.google.com/file/d/1I6Vpca5LUDXY9cueUcJJmzlW_yBKAJck/view?usp=sharing",
-              "audioFormat": "wav"
+              "audioFormat": "wav",
+              "youtubeDriveUrl": "https://drive.google.com/file/d/15l1aN71cwGqpKbZL0wRvtAQpwiXPb8kE/view?usp=sharing",
+              "youtubeBytes": 211001406,
+              "youtubeLabel": "1440p"
             },
             {
               "key": "4x5",
@@ -558,7 +573,10 @@
               "height": 1620,
               "bytes": 223062448,
               "driveUrl": "https://drive.google.com/file/d/1_948QZUtE8t_8bFHjF5d0Ou7t2yXamWt/view?usp=sharing",
-              "audioFormat": "wav"
+              "audioFormat": "wav",
+              "youtubeDriveUrl": "https://drive.google.com/file/d/1LUHuYrg0hZgkB9ZxMIQQ_x5hwVfXsnIC/view?usp=sharing",
+              "youtubeBytes": 140475179,
+              "youtubeLabel": "1080p"
             },
             {
               "key": "1x1",
@@ -570,7 +588,10 @@
               "height": 1620,
               "bytes": 258207524,
               "driveUrl": "https://drive.google.com/file/d/10oJRCt3gF7YhX2pGMFLuSKSq6_mhhMH2/view?usp=sharing",
-              "audioFormat": "wav"
+              "audioFormat": "wav",
+              "youtubeDriveUrl": "https://drive.google.com/file/d/1OsHvnp3u-f8-OOMlsYDkabfRcM8eMjaJ/view?usp=sharing",
+              "youtubeBytes": 132300470,
+              "youtubeLabel": "1080p"
             },
             {
               "key": "9x16",
@@ -582,7 +603,10 @@
               "height": 1620,
               "bytes": 203277558,
               "driveUrl": "https://drive.google.com/file/d/1q0DKmLn6JE84FTbYYwo3ttFlr0SFhBGy/view?usp=sharing",
-              "audioFormat": "wav"
+              "audioFormat": "wav",
+              "youtubeDriveUrl": "https://drive.google.com/file/d/1n6zxc0JSckjR8auMjLGzPDetsnWO7dJD/view?usp=sharing",
+              "youtubeBytes": 148680998,
+              "youtubeLabel": "HD"
             }
           ],
           "hasFullWav": true
